@@ -141,7 +141,8 @@
     [232, 344, 6.2, '#f4d58d']
   ];
 
-  function treeSvg(suffix) {
+  function treeSvg(suffix, level) {
+    const stageLevel = Math.max(1, Math.min(5, Number(level) || 1));
     const tier = 'nyTier' + suffix;
     const edge = 'nyEdge' + suffix;
     const star = 'nyStar' + suffix;
@@ -164,7 +165,7 @@
     }).join('');
 
     return '' +
-      '<svg class="ny-tree" viewBox="0 0 400 500" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Новогодняя ёлка NeoTUN 2027">' +
+      '<svg class="ny-tree ny-tree-level-' + stageLevel + '" data-level="' + stageLevel + '" viewBox="0 0 400 500" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Новогодняя ёлка NeoTUN 2027">' +
         '<defs>' +
           '<linearGradient id="' + tier + '" x1="80" y1="58" x2="320" y2="428" gradientUnits="userSpaceOnUse">' +
             '<stop stop-color="#115266"/>' +
@@ -203,6 +204,10 @@
         '<path class="ny-garland" d="M200 92 C168 120 232 132 192 160 C156 186 244 198 202 226 C162 252 252 268 208 294 C170 318 258 332 214 356 C188 370 224 384 206 398"/>' +
         lights +
         ornaments +
+        '<g class="ny-level-extra ny-level-2" opacity="0"><circle cx="112" cy="212" r="9" fill="#9fe9ff"/><circle cx="288" cy="212" r="9" fill="#ffe9b8"/><circle cx="92" cy="300" r="7" fill="#ff9ec4"/><circle cx="308" cy="300" r="7" fill="#9fe9ff"/></g>' +
+        '<g class="ny-level-extra ny-level-3" opacity="0"><path d="M150 118 Q270 170 142 224 Q270 278 145 336" fill="none" stroke="#ffe9b8" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 8"/><circle cx="200" cy="246" r="12" fill="#ffe9b8" opacity=".85"/><circle cx="200" cy="246" r="19" fill="none" stroke="#ffe9b8" stroke-opacity=".5"/></g>' +
+        '<g class="ny-level-extra ny-level-4" opacity="0"><path d="M82 176l4 10 10 4-10 4-4 10-4-10-10-4 10-4z M318 176l4 10 10 4-10 4-4 10-4-10-10-4 10-4z M72 342l3 8 8 3-8 3-3 8-3-8-8-3 8-3z M328 342l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#fff1c4"/><circle cx="200" cy="120" r="48" fill="none" stroke="#9fe9ff" stroke-opacity=".5" stroke-dasharray="2 9"/></g>' +
+        '<g class="ny-level-extra ny-level-5" opacity="0"><circle cx="200" cy="260" r="170" fill="none" stroke="#ffe9b8" stroke-opacity=".28" stroke-width="2" stroke-dasharray="1 10"/><circle cx="200" cy="48" r="88" fill="none" stroke="#ffe9b8" stroke-opacity=".55" stroke-width="2"/><path d="M200 6l5 13 13 5-13 5-5 13-5-13-13-5 13-5z M24 250l4 10 10 4-10 4-4 10-4-10-10-4 10-4z M376 250l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#ffe9b8"/></g>' +
         '<g>' +
           '<rect x="108" y="408" width="44" height="32" rx="5" fill="#0d3557" stroke="#f4d58d" stroke-opacity=".5"/>' +
           '<path d="M130 408v32M108 424h44" stroke="#f4d58d" stroke-opacity=".62" stroke-width="2"/>' +
@@ -212,10 +217,16 @@
       '</svg>';
   }
 
-  function initTrees() {
-    $$('.ny-tree-art').forEach(function (el, index) {
-      el.innerHTML = treeSvg(index + 1);
+  function renderTreeLevel(level) {
+    const stageLevel = Math.max(1, Math.min(5, Number(level) || 1));
+    $('.ny-tree-art').forEach(function (el, index) {
+      el.innerHTML = treeSvg(index + 1, stageLevel);
+      el.dataset.level = String(stageLevel);
     });
+  }
+
+  function initTrees() {
+    renderTreeLevel(1);
   }
 
   function initTreeTilt() {
@@ -388,6 +399,7 @@
       setText('ny-stat-toys', formatNumber(total));
       setText('ny-stat-participants', participants == null ? '—' : formatNumber(participants));
       setText('ny-stat-level', level + ' / ' + maxLevel);
+      renderTreeLevel(level);
       setText('ny-progress-value', percent + '%');
       const fill = document.getElementById('ny-progress-fill');
       if (fill) fill.style.width = percent + '%';
