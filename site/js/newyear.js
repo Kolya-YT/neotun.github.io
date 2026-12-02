@@ -392,7 +392,10 @@
       const icon = toy.icon || TOY_ICONS[toy.toy_type] || TOY_ICONS.ball;
       const author = toy.author || toy.user_label || toy.username || '';
       const title = [author, toy.wish].filter(Boolean).join(' · ') || 'Украшение на ёлке';
-      return '<g class="ny-ornament" transform="translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ') ' +
+      const wish = String(toy.wish || '');
+      return '<g class="ny-ornament" role="button" tabindex="0" data-author="' + escapeXml(author) +
+        '" data-wish="' + escapeXml(wish) + '" data-icon="' + escapeXml(icon) +
+        '" aria-label="' + escapeXml(title || 'Открыть пожелание') + '" transform="translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ') ' +
         'rotate(' + rotation.toFixed(1) + ') scale(' + scale.toFixed(3) + ')">' +
           '<title>' + escapeXml(title) + '</title>' +
           '<text text-anchor="middle" dominant-baseline="central" font-size="22">' + escapeXml(icon) + '</text>' +
@@ -403,10 +406,64 @@
       groups + '</svg>';
   }
 
+  function showOrnamentMessage(author, wish, icon) {
+    let modal = document.getElementById('ny-ornament-message-modal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'ny-ornament-message-modal';
+      modal.className = 'ny-ornament-message-modal';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('aria-labelledby', 'ny-ornament-message-title');
+      modal.innerHTML = '<div class="ny-ornament-message-card">' +
+        '<button type="button" class="ny-ornament-message-close" aria-label="Закрыть">×</button>' +
+        '<div class="ny-ornament-message-icon" aria-hidden="true"></div>' +
+        '<div class="ny-ornament-message-kicker">ПОСЛАНИЕ НА ЁЛКЕ</div>' +
+        '<h3 id="ny-ornament-message-title">Новогоднее пожелание</h3>' +
+        '<div class="ny-ornament-message-author"></div>' +
+        '<p class="ny-ornament-message-text"></p></div>';
+      modal.addEventListener('click', function (event) {
+        if (event.target === modal || event.target.closest('.ny-ornament-message-close')) {
+          modal.classList.remove('is-open');
+          modal.setAttribute('aria-hidden', 'true');
+        }
+      });
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && modal.classList.contains('is-open')) {
+          modal.classList.remove('is-open');
+          modal.setAttribute('aria-hidden', 'true');
+        }
+      });
+      document.body.appendChild(modal);
+    }
+    modal.querySelector('.ny-ornament-message-icon').textContent = icon || '🎄';
+    modal.querySelector('.ny-ornament-message-author').textContent = author || 'Участник NeoTUN';
+    modal.querySelector('.ny-ornament-message-text').textContent = wish || 'Пусть новый год принесёт счастье и удачу! ✨';
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+  }
+
   function renderOrnaments(toys) {
     ['ny-tree-ornaments', 'ny-hero-ornaments'].forEach(function (id) {
       const layer = document.getElementById(id);
-      if (layer) layer.innerHTML = ornamentMarkup(toys);
+      if (!layer) return;
+      layer.innerHTML = ornamentMarkup(toys);
+      layer.querySelectorAll('.ny-ornament').forEach(function (ornament) {
+        function openMessage() {
+          showOrnamentMessage(
+            ornament.getAttribute('data-author'),
+            ornament.getAttribute('data-wish'),
+            ornament.getAttribute('data-icon')
+          );
+        }
+        ornament.addEventListener('click', openMessage);
+        ornament.addEventListener('keydown', function (event) {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            openMessage();
+          }
+        });
+      });
     });
   }
 
