@@ -1,4 +1,4 @@
-﻿/* ── Imports & Tokens ─────────────────────────────────────────────────────── */
+/* ── Imports & Tokens ─────────────────────────────────────────────────────── */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700;800&display=swap');
 
 :root {
@@ -1832,4 +1832,21 @@ img { max-width: 100%; display: block; }
   .timeline-item { grid-template-columns: 44px 1fr; gap: 16px; }
   .timeline-node { width: 44px; height: 44px; }
   .timeline-item::before { left: 21px; }
+}
+
+
+/* New Year event state: keep the regular NeoTUN theme when the bot event is off. */
+html.ny-event-pending .ny-nav-link,
+html.ny-event-pending .ny-countdown-block,
+html.ny-event-pending .ny-hero-visual,
+html.ny-event-pending .ny-aurora-band,
+html.ny-event-pending .ny-btn-festive,
+html.ny-event-pending .ny-event,
+body.ny-event-disabled .ny-nav-link,
+body.ny-event-disabled .ny-countdown-block,
+body.ny-event-disabled .ny-hero-visual,
+body.ny-event-disabled .ny-aurora-band,
+body.ny-event-disabled .ny-btn-festive,
+body.ny-event-disabled .ny-event {
+  display: none !important;
 }
