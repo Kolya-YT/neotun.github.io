@@ -1129,3 +1129,35 @@ body.ny-event-disabled .ny-countdown-block,
 body.ny-event-disabled .ny-hero-visual,
 body.ny-event-disabled .ny-btn-festive,
 body.ny-event-disabled .ny-event { display: none !important; }
+
+
+/* Clickable public-tree ornaments and their wish viewer */
+.ny-ornament { cursor: pointer; pointer-events: all; outline: none; }
+.ny-ornament:focus-visible text { filter: drop-shadow(0 0 7px rgba(255,225,145,.95)); }
+.ny-ornament-message-modal {
+  position: fixed; inset: 0; z-index: 9999; display: none; align-items: center;
+  justify-content: center; padding: 22px; background: rgba(2,8,20,.78);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+.ny-ornament-message-modal.is-open { display: flex; }
+.ny-ornament-message-card {
+  position: relative; width: min(100%, 430px); padding: 30px 24px 26px;
+  border: 1px solid rgba(160,220,255,.28); border-radius: 24px;
+  background: radial-gradient(circle at 50% 0, rgba(42,112,150,.35), transparent 58%), #07182b;
+  box-shadow: 0 24px 80px rgba(0,0,0,.48), 0 0 34px rgba(90,190,255,.12);
+  color: #f3f8ff; text-align: center;
+}
+.ny-ornament-message-close {
+  position: absolute; top: 10px; right: 13px; width: 36px; height: 36px;
+  border: 0; border-radius: 50%; background: rgba(255,255,255,.08);
+  color: #fff; font-size: 25px; cursor: pointer;
+}
+.ny-ornament-message-icon { margin: 4px 0 12px; font-size: 42px; }
+.ny-ornament-message-kicker { color: #9bdcf6; font-size: 10px; font-weight: 800; letter-spacing: .16em; }
+.ny-ornament-message-card h3 { margin: 9px 0 7px; color: #fff0c4; font-size: 21px; }
+.ny-ornament-message-author { margin: 0 0 17px; color: #a9c5d9; font-size: 13px; overflow-wrap: anywhere; }
+.ny-ornament-message-text {
+  margin: 0; padding: 17px 15px; border: 1px solid rgba(255,215,90,.2);
+  border-radius: 16px; background: rgba(255,255,255,.06); color: #f3f8ff;
+  font-size: 16px; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-wrap;
+}
