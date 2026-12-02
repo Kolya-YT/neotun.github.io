@@ -1096,3 +1096,23 @@ body::before {
   }
   .ny-tree-art { transition: none; }
 }
+
+
+/* NeoTUN 2027 — progressive tree artwork stages */
+.ny-tree-art svg { transition: filter .45s ease; }
+.ny-tree-art .ny-level-extra { opacity: 0; transition: opacity .45s ease; }
+.ny-tree-art .ny-tree-level-2 .ny-level-2,
+.ny-tree-art .ny-tree-level-3 .ny-level-2,
+.ny-tree-art .ny-tree-level-4 .ny-level-2,
+.ny-tree-art .ny-tree-level-5 .ny-level-2 { opacity: .9; }
+.ny-tree-art .ny-tree-level-3 .ny-level-3,
+.ny-tree-art .ny-tree-level-4 .ny-level-3,
+.ny-tree-art .ny-tree-level-5 .ny-level-3 { opacity: .92; }
+.ny-tree-art .ny-tree-level-4 .ny-level-4,
+.ny-tree-art .ny-tree-level-5 .ny-level-4 { opacity: .95; }
+.ny-tree-art .ny-tree-level-5 .ny-level-5 { opacity: 1; }
+.ny-tree-art svg.ny-tree-level-2 { filter: drop-shadow(0 0 5px rgba(90,210,255,.18)); }
+.ny-tree-art svg.ny-tree-level-3 { filter: drop-shadow(0 0 9px rgba(90,210,255,.25)); }
+.ny-tree-art svg.ny-tree-level-4 { filter: drop-shadow(0 0 14px rgba(90,210,255,.34)); }
+.ny-tree-art svg.ny-tree-level-5 { filter: drop-shadow(0 0 20px rgba(255,215,130,.4)); }
+@media (prefers-reduced-motion: reduce) { .ny-tree-art svg, .ny-tree-art .ny-level-extra { transition: none; } }
