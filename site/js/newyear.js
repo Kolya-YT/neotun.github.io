@@ -320,6 +320,8 @@
     document.documentElement.classList.remove('ny-event-pending');
     document.body.classList.toggle('ny-event-enabled', enabled);
     document.body.classList.toggle('ny-event-disabled', !enabled);
+    const themeColor = $('meta[name="theme-color"]');
+    if (themeColor) themeColor.content = enabled ? '#030a16' : '#050510';
 
     // Load the festive stylesheet only while the bot event is enabled.
     let themeLink = document.getElementById(EVENT_THEME_ID);
