@@ -9,6 +9,10 @@
   const REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const EVENT_API = 'https://app.neotun.ru/api/v1/christmas/public';
   const NEW_YEAR_2027 = Date.parse('2027-01-01T00:00:00+03:00');
+  let countdownTimer = null;
+  let snowCleanup = null;
+  let eventLoadInProgress = false;
+  document.documentElement.classList.add('ny-event-pending');
 
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.from((root || document).querySelectorAll(sel)); }
@@ -27,7 +31,7 @@
 
   /* ── Snowfall ───────────────────────────────────────────────────────────── */
   function initSnow() {
-    if (REDUCED || !document.body) return;
+    if (REDUCED || !document.body || snowCleanup) return;
 
     const canvas = document.createElement('canvas');
     canvas.id = 'ny-snow';
@@ -103,12 +107,11 @@
     raf = window.requestAnimationFrame(frame);
 
     let resizeTimer = null;
-    window.addEventListener('resize', function () {
+    function handleResize() {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(resize, 160);
-    }, { passive: true });
-
-    document.addEventListener('visibilitychange', function () {
+    }
+    function handleVisibility() {
       if (document.hidden) {
         running = false;
         if (raf) window.cancelAnimationFrame(raf);
@@ -117,7 +120,22 @@
         last = 0;
         raf = window.requestAnimationFrame(frame);
       }
-    });
+    }
+    window.addEventListener('resize', handleResize, { passive: true });
+    document.addEventListener('visibilitychange', handleVisibility);
+    snowCleanup = function () {
+      running = false;
+      if (raf) window.cancelAnimationFrame(raf);
+      clearTimeout(resizeTimer);
+      window.removeEventListener('resize', handleResize);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      canvas.remove();
+      snowCleanup = null;
+    };
+  }
+
+  function stopSnow() {
+    if (snowCleanup) snowCleanup();
   }
 
   /* ── Tree artwork ───────────────────────────────────────────────────────── */
@@ -281,10 +299,29 @@
       return true;
     }
 
+    if (countdownTimer) clearInterval(countdownTimer);
     if (tick()) {
-      const timer = setInterval(function () {
-        if (!tick()) clearInterval(timer);
+      countdownTimer = setInterval(function () {
+        if (!tick()) { clearInterval(countdownTimer); countdownTimer = null; }
       }, 1000);
+    } else countdownTimer = null;
+  }
+
+  function stopCountdown() {
+    if (countdownTimer) clearInterval(countdownTimer);
+    countdownTimer = null;
+  }
+
+  function setEventEnabled(enabled) {
+    document.documentElement.classList.remove('ny-event-pending');
+    document.body.classList.toggle('ny-event-enabled', !!enabled);
+    document.body.classList.toggle('ny-event-disabled', !enabled);
+    if (enabled) {
+      initCountdown();
+      initSnow();
+    } else {
+      stopCountdown();
+      stopSnow();
     }
   }
 
@@ -377,7 +414,8 @@
 
   async function loadEvent() {
     const card = $('.ny-event-card');
-    if (!card || !window.fetch) return;
+    if (!card || !window.fetch || eventLoadInProgress) return;
+    eventLoadInProgress = true;
 
     const controller = new AbortController();
     const timeout = setTimeout(function () { controller.abort(); }, 9000);
@@ -385,11 +423,13 @@
     try {
       const data = await fetchEventPayload(controller);
 
-      if (!data) {
+      if (!data || data.enabled !== true) {
+        setEventEnabled(false);
         setEventOffline();
         return;
       }
 
+      setEventEnabled(true);
       const progress = data.progress || {};
       const total = Number(progress.total_toys || 0);
       const participants = data.participants == null ? null : Number(data.participants);
@@ -424,18 +464,20 @@
         : 'Статистика обновляется автоматически. Нарядить ёлку можно в Telegram Mini App.');
       renderOrnaments(placements);
     } catch (e) {
-      setEventOffline('Не удалось загрузить статистику события. Попробуйте обновить страницу позже.');
-      setText('ny-tree-status', 'Статистика недоступна');
+      setEventEnabled(false);
+      setEventOffline('Новогоднее событие сейчас недоступно. Основная часть сайта продолжает работать.');
+      setText('ny-tree-status', 'Событие недоступно');
     } finally {
       clearTimeout(timeout);
+      eventLoadInProgress = false;
     }
   }
 
   onReady(function () {
-    initSnow();
     initTrees();
     initTreeTilt();
-    initCountdown();
     loadEvent();
+    // Keep the website synchronized with bot event-mode changes.
+    window.setInterval(loadEvent, 60000);
   });
 })();
