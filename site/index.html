@@ -10,7 +10,7 @@
   <meta name="robots" content="index, follow">
   <meta name="yandex-verification" content="99d5c6cc7ed2f00b">
   <meta name="author" content="NeoTUN">
-  <meta name="theme-color" content="#050510">
+  <meta name="theme-color" content="#030a16">
 
   <link rel="canonical" href="https://neotun.ru/">
   <link rel="icon" href="/img/favicon.png" type="image/png" sizes="64x64">
@@ -42,6 +42,7 @@
   <link rel="preload" href="css/style.css" as="style">
   <link rel="sitemap" type="application/xml" href="/sitemap.xml">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/newyear.css">
 </head>
 <body>
 
@@ -54,6 +55,7 @@
     <a href="/download/">Приложения</a>
     <a href="/network-check/">Проверка локаций</a>
     <a href="#faq">FAQ</a>
+    <a href="#newyear" class="ny-nav-link">🎄 Новый год</a>
     <a href="https://t.me/NeoTunl" target="_blank" rel="noopener" class="navbar-channel-btn">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
       Новости
@@ -68,6 +70,7 @@
     <a href="/download/">Приложения</a>
     <a href="/network-check/">Проверка локаций</a>
     <a href="#faq">FAQ</a>
+    <a href="#newyear" class="ny-nav-link">🎄 Новый год</a>
     <a href="https://t.me/NeoTunl" target="_blank" rel="noopener">📢 Наши новости</a>
     <a href="login.html" class="mobile-login-link">Войти →</a>
   </div>
@@ -75,19 +78,61 @@
 
 <main>
 
-  <!-- ── HERO ─────────────────────────────────────────────────────────────── -->
-  <section class="hero">
+  <!-- ── HERO — NEOTUN NEW YEAR 2027 ──────────────────────────────────────── -->
+  <section class="hero hero-ny">
     <div class="hero-bg"></div>
     <div class="hero-bg-extra"></div>
+    <div class="ny-aurora-band" aria-hidden="true"></div>
     <div class="hero-particles" id="hero-particles"></div>
 
     <div class="container">
-      <div class="hero-inner">
-        <div class="hero-badge">
-          <span class="hero-badge-dot"></span>
-          Сервис защищённого доступа · работает прямо сейчас
+      <div class="ny-hero-inner">
+        <div class="hero-inner ny-hero-copy">
+          <div class="hero-badge">
+            <span class="hero-badge-dot"></span>
+            🎄 NeoTUN New Year 2027 · зимний сезон открыт
+          </div>
+
+          <h1>NeoTUN <span class="highlight">New Year 2027</span></h1>
+
+          <p class="hero-sub">
+            Защищённый доступ через совместимые приложения — в атмосфере зимы и северного сияния.
+            Получите подписку, выберите приложение и подключитесь за минуту.
+          </p>
+
+          <div class="ny-countdown-block">
+            <div class="ny-countdown-caption" data-ny-countdown-label>До Нового года 2027</div>
+            <div class="ny-countdown" data-ny-countdown>
+              <div class="ny-count"><span data-ny-unit="days">--</span><small>дней</small></div>
+              <div class="ny-count"><span data-ny-unit="hours">--</span><small>часов</small></div>
+              <div class="ny-count"><span data-ny-unit="minutes">--</span><small>минут</small></div>
+              <div class="ny-count"><span data-ny-unit="seconds">--</span><small>секунд</small></div>
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <a href="login.html" class="btn btn-primary btn-lg hero-cta">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              Получить подписку
+            </a>
+            <a href="#newyear" class="btn btn-outline btn-lg ny-btn-festive">
+              🎄 Нарядить ёлку
+            </a>
+            <a href="/download/" class="btn btn-outline btn-lg">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>
+              Скачать приложение
+            </a>
+          </div>
+
+          <ul class="hero-perks">
+            <li><span class="hero-perk-ico">✓</span> Бесплатный тариф</li>
+            <li><span class="hero-perk-ico">✓</span> Авторизация через Telegram и Email</li>
+            <li><span class="hero-perk-ico">✓</span> Несколько стран</li>
+            <li><span class="hero-perk-ico">✓</span> Настройка за минуту</li>
+          </ul>
         </div>
 
+<<<<<<< Updated upstream
         <h1>NeoTUN — защищённый доступ<br>через <span class="highlight">совместимые приложения</span></h1>
 
         <p class="hero-sub">
@@ -104,20 +149,82 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>
             Скачать приложение
           </a>
+=======
+        <div class="ny-hero-visual">
+          <div class="ny-tree-stage">
+            <div class="ny-tree-art"></div>
+            <div class="ny-tree-ornaments" id="ny-hero-ornaments"></div>
+          </div>
+>>>>>>> Stashed changes
         </div>
-
-        <ul class="hero-perks">
-          <li><span class="hero-perk-ico">✓</span> Бесплатный тариф</li>
-          <li><span class="hero-perk-ico">✓</span> Авторизация через Telegram и Email</li>
-          <li><span class="hero-perk-ico">✓</span> Несколько стран</li>
-          <li><span class="hero-perk-ico">✓</span> Настройка за минуту</li>
-        </ul>
       </div>
     </div>
 
-    <a href="#how" class="hero-scroll" aria-label="Прокрутить вниз">
+    <a href="#newyear" class="hero-scroll" aria-label="Прокрутить вниз">
       <span></span>
     </a>
+  </section>
+
+  <!-- ── NEW YEAR EVENT ───────────────────────────────────────────────────── -->
+  <section class="section ny-event" id="newyear">
+    <div class="container">
+      <div class="ny-event-head" style="text-align:center">
+        <div class="section-label"><span>Новогоднее событие</span></div>
+        <h2 class="section-title">🎄 NEOTUN NEW YEAR 2027</h2>
+        <p class="section-sub">Общая ёлка NeoTUN: каждое украшение — реальный вклад участников события</p>
+      </div>
+
+      <div class="ny-event-card">
+        <div class="ny-event-tree">
+          <div class="ny-tree-stage">
+            <div class="ny-tree-art"></div>
+            <div class="ny-tree-ornaments" id="ny-tree-ornaments"></div>
+            <div class="ny-tree-status" id="ny-tree-status">Загрузка…</div>
+          </div>
+        </div>
+
+        <div class="ny-event-info">
+          <div class="ny-event-kicker">Общая ёлка сообщества</div>
+          <h3>Нарядите ёлку NeoTUN вместе со всеми</h3>
+          <p class="ny-event-desc">
+            В Telegram Mini App можно получить украшения и разместить их на общей ёлке.
+            Чем больше участников — тем выше уровень ёлки и ярче праздничное оформление сервиса.
+          </p>
+
+          <div class="ny-event-stats">
+            <div class="ny-stat">
+              <span class="ny-stat-value is-ice" id="ny-stat-toys">—</span>
+              <span class="ny-stat-label">Украшений</span>
+            </div>
+            <div class="ny-stat">
+              <span class="ny-stat-value is-gold" id="ny-stat-participants">—</span>
+              <span class="ny-stat-label">Участников</span>
+            </div>
+            <div class="ny-stat">
+              <span class="ny-stat-value" id="ny-stat-level">—</span>
+              <span class="ny-stat-label">Уровень ёлки</span>
+            </div>
+          </div>
+
+          <div class="ny-progress-head">
+            <span id="ny-progress-label">Загрузка прогресса…</span>
+            <span id="ny-progress-value">—</span>
+          </div>
+          <div class="ny-progress-track">
+            <div class="ny-progress-fill" id="ny-progress-fill"></div>
+          </div>
+
+          <div class="ny-event-actions">
+            <a href="https://app.neotun.ru/" class="btn btn-primary btn-lg ny-cta" id="ny-decorate-btn">Нарядить ёлку →</a>
+            <a href="https://t.me/NeoTUN_bot" target="_blank" rel="noopener" class="btn btn-outline btn-lg">Открыть в Telegram</a>
+          </div>
+
+          <p class="ny-event-note" id="ny-event-note">
+            Статистика берётся из события NeoTUN New Year 2027 и обновляется автоматически.
+          </p>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- ── QUICK ACTIONS ───────────────────────────────────────────────────── -->
@@ -454,6 +561,7 @@
 
 <script src="js/main.js"></script>
 <script src="js/plans.js"></script>
+<script src="js/newyear.js"></script>
 <script>
   // Particles
   (function() {
