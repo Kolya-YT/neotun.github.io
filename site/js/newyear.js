@@ -8,6 +8,9 @@
 (function () {
   const REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const EVENT_API = 'https://app.neotun.ru/api/v1/christmas/public';
+  const EVENT_THEME_ID = 'ny-event-theme';
+  const EVENT_THEME_HREF = '/css/newyear.css?v=20261202-theme-toggle';
+
   const NEW_YEAR_2027 = Date.parse('2027-01-01T00:00:00+03:00');
   let countdownTimer = null;
   let snowCleanup = null;
@@ -313,9 +316,42 @@
   }
 
   function setEventEnabled(enabled) {
+    enabled = !!enabled;
     document.documentElement.classList.remove('ny-event-pending');
-    document.body.classList.toggle('ny-event-enabled', !!enabled);
+    document.body.classList.toggle('ny-event-enabled', enabled);
     document.body.classList.toggle('ny-event-disabled', !enabled);
+    const themeColor = $('meta[name="theme-color"]');
+    if (themeColor) themeColor.content = enabled ? '#030a16' : '#050510';
+
+    // Load the festive stylesheet only while the bot event is enabled.
+    let themeLink = document.getElementById(EVENT_THEME_ID);
+    if (enabled && !themeLink) {
+      themeLink = document.createElement('link');
+      themeLink.id = EVENT_THEME_ID;
+      themeLink.rel = 'stylesheet';
+      themeLink.href = EVENT_THEME_HREF;
+      document.head.appendChild(themeLink);
+    } else if (!enabled && themeLink) {
+      themeLink.remove();
+    }
+
+    const hero = $('.hero');
+    if (hero) hero.classList.toggle('hero-ny', enabled);
+    const badge = $('.hero-badge');
+    if (badge) badge.innerHTML = enabled
+      ? '<span class="hero-badge-dot"></span>🎄 NeoTUN New Year 2027 · зимний сезон открыт'
+      : '<span class="hero-badge-dot"></span>Сервис защищённого доступа · работает прямо сейчас';
+    const title = $('.hero h1');
+    if (title) title.innerHTML = enabled
+      ? 'NeoTUN <span class="highlight">New Year 2027</span>'
+      : 'NeoTUN — защищённый доступ<br>через <span class="highlight">совместимые приложения</span>';
+    const subtitle = $('.hero-sub');
+    if (subtitle) subtitle.textContent = enabled
+      ? 'Защищённый доступ через совместимые приложения — в атмосфере зимы и северного сияния. Получите подписку, выберите приложение и подключитесь за минуту.'
+      : 'NeoTUN — самостоятельный сервис с собственным названием и сайтом neotun.ru. Он работает с совместимыми открытыми клиентами. Получите подписку, выберите приложение и подключитесь за несколько шагов.';
+    const scroll = $('.hero-scroll');
+    if (scroll) scroll.href = enabled ? '#newyear' : '#how';
+
     if (enabled) {
       initCountdown();
       initSnow();
@@ -414,7 +450,7 @@
 
   async function loadEvent() {
     const card = $('.ny-event-card');
-    if (!card || !window.fetch || eventLoadInProgress) return;
+    if (!window.fetch || eventLoadInProgress) return;
     eventLoadInProgress = true;
 
     const controller = new AbortController();
@@ -438,7 +474,7 @@
       const percent = Math.max(0, Math.min(100, Number(progress.percent || 0)));
       const placements = Array.isArray(data.placements) ? data.placements : (data.recent_toys || []);
 
-      card.classList.remove('is-off');
+      if (card) card.classList.remove('is-off');
       setText('ny-stat-toys', formatNumber(total));
       setText('ny-stat-participants', participants == null ? '—' : formatNumber(participants));
       setText('ny-stat-level', level + ' / ' + maxLevel);
