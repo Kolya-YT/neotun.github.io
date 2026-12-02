@@ -310,12 +310,15 @@
     const groups = (toys || []).slice(0, 500).map(function (toy) {
       // Same coordinate space and clamps as the Mini App tree (viewBox 400×500),
       // so the public tree matches the Mini App exactly.
-      const x = Math.max(30, Math.min(370, (Number(toy.x) || 0.5) * 400));
-      const y = Math.max(30, Math.min(470, (Number(toy.y) || 0.5) * 500));
+      const rawX = toy.x != null ? Number(toy.x) : Number(toy.pos_x) / 100;
+      const rawY = toy.y != null ? Number(toy.y) : Number(toy.pos_y) / 100;
+      const x = Math.max(30, Math.min(370, (Number.isFinite(rawX) ? rawX : 0.5) * 400));
+      const y = Math.max(30, Math.min(470, (Number.isFinite(rawY) ? rawY : 0.5) * 500));
       const scale = Math.max(0.6, Math.min(1.6, Number(toy.scale) || 1));
       const rotation = Math.max(-45, Math.min(45, Number(toy.rotation) || 0));
       const icon = toy.icon || TOY_ICONS[toy.toy_type] || TOY_ICONS.ball;
-      const title = [toy.user_label, toy.wish].filter(Boolean).join(' · ') || 'Украшение на ёлке';
+      const author = toy.author || toy.user_label || toy.username || '';
+      const title = [author, toy.wish].filter(Boolean).join(' · ') || 'Украшение на ёлке';
       return '<g class="ny-ornament" transform="translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ') ' +
         'rotate(' + rotation.toFixed(1) + ') scale(' + scale.toFixed(3) + ')">' +
           '<title>' + escapeXml(title) + '</title>' +
