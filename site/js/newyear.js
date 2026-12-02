@@ -448,7 +448,7 @@
 
   async function loadEvent() {
     const card = $('.ny-event-card');
-    if (!card || !window.fetch || eventLoadInProgress) return;
+    if (!window.fetch || eventLoadInProgress) return;
     eventLoadInProgress = true;
 
     const controller = new AbortController();
@@ -472,7 +472,7 @@
       const percent = Math.max(0, Math.min(100, Number(progress.percent || 0)));
       const placements = Array.isArray(data.placements) ? data.placements : (data.recent_toys || []);
 
-      card.classList.remove('is-off');
+      if (card) card.classList.remove('is-off');
       setText('ny-stat-toys', formatNumber(total));
       setText('ny-stat-participants', participants == null ? '—' : formatNumber(participants));
       setText('ny-stat-level', level + ' / ' + maxLevel);
