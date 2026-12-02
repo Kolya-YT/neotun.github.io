@@ -1116,3 +1116,16 @@ body::before {
 .ny-tree-art svg.ny-tree-level-4 { filter: drop-shadow(0 0 14px rgba(90,210,255,.34)); }
 .ny-tree-art svg.ny-tree-level-5 { filter: drop-shadow(0 0 20px rgba(255,215,130,.4)); }
 @media (prefers-reduced-motion: reduce) { .ny-tree-art svg, .ny-tree-art .ny-level-extra { transition: none; } }
+
+
+/* Event-mode synchronization: never leave a stale or endless New Year shell visible. */
+html.ny-event-pending .ny-nav-link,
+html.ny-event-pending .ny-countdown-block,
+html.ny-event-pending .ny-hero-visual,
+html.ny-event-pending .ny-btn-festive,
+html.ny-event-pending .ny-event,
+body.ny-event-disabled .ny-nav-link,
+body.ny-event-disabled .ny-countdown-block,
+body.ny-event-disabled .ny-hero-visual,
+body.ny-event-disabled .ny-btn-festive,
+body.ny-event-disabled .ny-event { display: none !important; }
