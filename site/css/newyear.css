@@ -1161,3 +1161,30 @@ body.ny-event-disabled .ny-event { display: none !important; }
   border-radius: 16px; background: rgba(255,255,255,.06); color: #f3f8ff;
   font-size: 16px; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-wrap;
 }
+
+
+/* Compact translucent wish card on the public website */
+.ny-ornament-message-modal {
+  padding: 16px;
+  background: rgba(2, 8, 20, .48);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+}
+.ny-ornament-message-card {
+  width: min(100%, 340px);
+  padding: 22px 18px 19px;
+  border-radius: 22px;
+  border-color: rgba(160,220,255,.24);
+  background:
+    radial-gradient(circle at 50% 0, rgba(42,112,150,.25), transparent 62%),
+    rgba(7,24,43,.78);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 18px 54px rgba(0,0,0,.38), inset 0 1px rgba(255,255,255,.08);
+}
+.ny-ornament-message-icon { margin: 0 0 9px; font-size: 36px; }
+.ny-ornament-message-kicker { font-size: 9px; letter-spacing: .14em; }
+.ny-ornament-message-card h3 { margin: 7px 0 6px; font-size: 18px; }
+.ny-ornament-message-author { margin: 0 0 12px; font-size: 12px; }
+.ny-ornament-message-text { padding: 13px 12px; border-radius: 13px; background: rgba(255,255,255,.045); font-size: 14px; line-height: 1.5; }
+.ny-ornament-message-close { top: 8px; right: 9px; width: 30px; height: 30px; font-size: 22px; }
