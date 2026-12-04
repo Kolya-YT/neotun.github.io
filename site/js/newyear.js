@@ -399,7 +399,7 @@
       const scale = Math.max(0.6, Math.min(1.6, Number(toy.scale) || 1));
       const rotation = Math.max(-45, Math.min(45, Number(toy.rotation) || 0));
       const ornament = toy.ornament || {};
-      const icon = toy.icon || ornament.icon || TOY_ICONS[toy.toy_type] || TOY_ICONS.ball;
+      const icon = toy.icon || ornament.icon || toy.ornament_icon || toy.ornament_emoji || TOY_ICONS[toy.toy_type] || TOY_ICONS.ball;
       const author = toy.author || toy.user_label || toy.username || '';
       const ornamentName = toy.ornament_name || ornament.name || '';
       const rarity = toy.ornament_rarity || ornament.rarity || '';
