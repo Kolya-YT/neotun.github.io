@@ -32,7 +32,10 @@
     "geosite:pinterest",
     "geosite:faceit"
   ],
-  "DirectIp": ["geoip:private", "geoip:direct"],
+  "DirectIp": [
+    "geoip:private",
+    "geoip:direct"
+  ],
   "ProxySites": [
     "geosite:google-play",
     "geosite:github",
