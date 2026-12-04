@@ -9,7 +9,7 @@
   const REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const EVENT_API = 'https://app.neotun.ru/api/v1/christmas/public';
   const EVENT_THEME_ID = 'ny-event-theme';
-  const EVENT_THEME_HREF = '/css/newyear.css?v=20261205-glass-wish';
+  const EVENT_THEME_HREF = '/css/newyear.css?v=20261205-unique-ornaments';
 
   const NEW_YEAR_2027 = Date.parse('2027-01-01T00:00:00+03:00');
   let countdownTimer = null;
@@ -480,6 +480,60 @@
     });
   }
 
+  function renderUniqueOrnaments(items) {
+    const section = document.getElementById('ny-unique-ornaments');
+    const grid = document.getElementById('ny-unique-ornaments-grid');
+    const count = document.getElementById('ny-unique-ornaments-count');
+    if (!section || !grid) return;
+
+    const unique = new Map();
+    (Array.isArray(items) ? items : []).forEach(function (item) {
+      const key = String(item && (item.key || item.ornament_key) || '').trim();
+      if (!key || unique.has(key)) return;
+      unique.set(key, {
+        key: key,
+        name: String(item.name || item.ornament_name || 'Уникальное украшение'),
+        icon: String(item.icon || item.ornament_icon || '🎁'),
+        rarity: String(item.rarity || item.ornament_rarity || 'common').toLowerCase()
+      });
+    });
+
+    const ornaments = Array.from(unique.values());
+    if (count) count.textContent = formatNumber(ornaments.length);
+    section.hidden = ornaments.length === 0;
+    grid.innerHTML = ornaments.map(function (item) {
+      const rarity = item.rarity.replace(/[^a-z0-9_-]/g, '') || 'common';
+      return '<div class="ny-unique-ornament ny-unique-ornament--' + escapeXml(rarity) + '">' +
+        '<span class="ny-unique-ornament-icon" aria-hidden="true">' + escapeXml(item.icon) + '</span>' +
+        '<span class="ny-unique-ornament-name">' + escapeXml(item.name) + '</span>' +
+        '<span class="ny-unique-ornament-rarity">' + escapeXml(item.rarity) + '</span>' +
+      '</div>';
+    }).join('');
+  }
+
+  async function fetchUniqueOrnaments(controller) {
+    const urls = [EVENT_API + '?include_unique=1', EVENT_API_PREVIEW + '&include_unique=1'];
+    for (let i = 0; i < urls.length; i++) {
+      try {
+        const response = await fetch(urls[i], {
+          method: 'GET',
+          mode: 'cors',
+          cache: 'no-store',
+          headers: { Accept: 'application/json' },
+          signal: controller.signal
+        });
+        if (!response.ok) continue;
+        const data = await response.json();
+        if (data && data.enabled === true && Array.isArray(data.unique_ornaments)) {
+          return data.unique_ornaments;
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') throw e;
+      }
+    }
+    return [];
+  }
+
   function setEventOffline(message) {
     const card = $('.ny-event-card');
     if (card) card.classList.add('is-off');
@@ -568,6 +622,8 @@
         ? 'Предпросмотр события: ёлка ещё не открыта для всех, но украшения на ней реальные. Нарядить ёлку можно в Telegram Mini App.'
         : 'Статистика обновляется автоматически. Нарядить ёлку можно в Telegram Mini App.');
       renderOrnaments(placements);
+      const uniqueOrnaments = await fetchUniqueOrnaments(controller);
+      renderUniqueOrnaments(uniqueOrnaments);
     } catch (e) {
       setEventEnabled(false);
       setEventOffline('Новогоднее событие сейчас недоступно. Основная часть сайта продолжает работать.');
