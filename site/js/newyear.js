@@ -401,8 +401,8 @@
       const ornament = toy.ornament || {};
       const icon = toy.icon || ornament.icon || toy.ornament_icon || toy.ornament_emoji || TOY_ICONS[toy.toy_type] || TOY_ICONS.ball;
       const author = toy.author || toy.user_label || toy.username || '';
-      const ornamentName = toy.ornament_name || ornament.name || '';
-      const rarity = toy.ornament_rarity || ornament.rarity || '';
+      const ornamentName = toy.ornament_name || ornament.name || toy.name || '';
+      const rarity = toy.ornament_rarity || ornament.rarity || toy.rarity || '';
       const title = [ornamentName, author, toy.wish].filter(Boolean).join(' · ') || 'Украшение на ёлке';
       const wish = String(toy.wish || '');
       const rarityClass = rarity ? ' ny-ornament--' + String(rarity).toLowerCase().replace(/[^a-z0-9_-]/g, '') : '';
