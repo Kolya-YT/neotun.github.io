@@ -543,16 +543,6 @@
       const maxLevel = Number(progress.max_level || 5);
       const percent = Math.max(0, Math.min(100, Number(progress.percent || 0)));
       const placements = Array.isArray(data.placements) ? data.placements : (data.recent_toys || []);
-      const ornaments = Array.isArray(data.ornaments) ? data.ornaments : [];
-      const ornamentById = new Map(ornaments.map(function (item) { return [String(item.id), item]; }));
-      placements.forEach(function (toy) {
-        const meta = toy.ornament || ornamentById.get(String(toy.ornament_id || toy.id)) || {};
-        toy.ornament = meta;
-        if (!toy.icon && meta.icon) toy.icon = meta.icon;
-        if (!toy.ornament_name && meta.name) toy.ornament_name = meta.name;
-        if (!toy.ornament_rarity && meta.rarity) toy.ornament_rarity = meta.rarity;
-      });
-
       if (card) card.classList.remove('is-off');
       setText('ny-stat-toys', formatNumber(total));
       setText('ny-stat-participants', participants == null ? '—' : formatNumber(participants));
