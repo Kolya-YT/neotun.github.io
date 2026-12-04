@@ -33,7 +33,7 @@ if happ_rules != incy_rules:
 # INCY currently uses rolling jsDelivr URLs, so the common profile receives
 # fresh geoip/geosite data without being pinned to an old release.
 profile = dict(incy)
-profile["Name"] = "RoscomVPN Universal"
+profile["Name"] = "RoscomVPN"
 profile["LastUpdated"] = str(max(int(happ.get("LastUpdated", 0)), int(incy.get("LastUpdated", 0))))
 
 OUTPUT.parent.mkdir(parents=True, exist_ok=True)
