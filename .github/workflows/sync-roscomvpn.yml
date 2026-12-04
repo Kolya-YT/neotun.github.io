@@ -1,0 +1,40 @@
+name: Sync RoscomVPN routing profile
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: roscomvpn-routing-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Sync official routing rules
+        run: python .github/scripts/sync_roscomvpn.py
+
+      - name: Commit updated profile
+        run: |
+          if git diff --quiet -- routing/ROSCOMVPN_UNIVERSAL_DEFAULT.json; then
+            echo "No routing changes to publish."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add routing/ROSCOMVPN_UNIVERSAL_DEFAULT.json
+          git commit -m "chore: sync official RoscomVPN routing profile"
+          git push
