@@ -398,11 +398,15 @@
       const y = Math.max(30, Math.min(470, (Number.isFinite(rawY) ? rawY : 0.5) * 500));
       const scale = Math.max(0.6, Math.min(1.6, Number(toy.scale) || 1));
       const rotation = Math.max(-45, Math.min(45, Number(toy.rotation) || 0));
-      const icon = toy.icon || TOY_ICONS[toy.toy_type] || TOY_ICONS.ball;
+      const ornament = toy.ornament || {};
+      const icon = toy.icon || ornament.icon || TOY_ICONS[toy.toy_type] || TOY_ICONS.ball;
       const author = toy.author || toy.user_label || toy.username || '';
-      const title = [author, toy.wish].filter(Boolean).join(' · ') || 'Украшение на ёлке';
+      const ornamentName = toy.ornament_name || ornament.name || '';
+      const rarity = toy.ornament_rarity || ornament.rarity || '';
+      const title = [ornamentName, author, toy.wish].filter(Boolean).join(' · ') || 'Украшение на ёлке';
       const wish = String(toy.wish || '');
-      return '<g class="ny-ornament" role="button" tabindex="0" data-author="' + escapeXml(author) +
+      const rarityClass = rarity ? ' ny-ornament--' + String(rarity).toLowerCase().replace(/[^a-z0-9_-]/g, '') : '';
+      return '<g class="ny-ornament' + rarityClass + '" role="button" tabindex="0" data-author="' + escapeXml(author) +
         '" data-wish="' + escapeXml(wish) + '" data-icon="' + escapeXml(icon) +
         '" aria-label="' + escapeXml(title || 'Открыть пожелание') + '" transform="translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ') ' +
         'rotate(' + rotation.toFixed(1) + ') scale(' + scale.toFixed(3) + ')">' +
