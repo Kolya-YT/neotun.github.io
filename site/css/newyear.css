@@ -1111,7 +1111,8 @@ body::before {
 .ny-tree-art .ny-tree-level-4 .ny-level-4,
 .ny-tree-art .ny-tree-level-5 .ny-level-4 { opacity: .95; }
 .ny-tree-art .ny-tree-level-5 .ny-level-5 { opacity: 1; }
-.ny-tree-art svg.ny-tree-level-2 { filter: drop-shadow(0 0 5px rgba(90,210,255,.18)); }
+.ny-tree-art svg.ny-tree-level-2 { filter: drop-shadow(0 0 12px rgba(90,210,255,.32)); }
+.ny-tree-art .ny-level-2 { filter: drop-shadow(0 0 4px rgba(159,233,255,.72)); }
 .ny-tree-art svg.ny-tree-level-3 { filter: drop-shadow(0 0 9px rgba(90,210,255,.25)); }
 .ny-tree-art svg.ny-tree-level-4 { filter: drop-shadow(0 0 14px rgba(90,210,255,.34)); }
 .ny-tree-art svg.ny-tree-level-5 { filter: drop-shadow(0 0 20px rgba(255,215,130,.4)); }
