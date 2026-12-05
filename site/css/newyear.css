@@ -1207,3 +1207,12 @@ body.ny-event-disabled .ny-event { display: none !important; }
 .ny-tree-art svg.ny-tree-level-2 {
   filter: drop-shadow(0 0 18px rgba(90,210,255,.52)) drop-shadow(0 0 34px rgba(56,189,248,.24));
 }
+
+/* Shared tree stages: visible canopy growth instead of a large neon outline. */
+.ny-tree-art .ny-level-extra { filter:none !important; }
+.ny-tree-art .ny-level-2 { filter:none !important; }
+.ny-tree-art svg.ny-tree-level-2,
+.ny-tree-art svg.ny-tree-level-3,
+.ny-tree-art svg.ny-tree-level-4 { filter: drop-shadow(0 0 5px rgba(90,210,255,.12)); }
+.ny-tree-art svg.ny-tree-level-5 { filter: drop-shadow(0 0 8px rgba(255,215,130,.16)); }
+.ny-ornaments-svg { display:block; width:100%; height:100%; overflow:visible; }

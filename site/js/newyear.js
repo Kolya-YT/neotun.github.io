@@ -171,8 +171,26 @@
     return Math.max(1, Math.min(5, level));
   }
 
-  function treeSvg(suffix, level) {
+  function buildNyCanonicalTreeSvg(suffix, level) {
     const stageLevel = Math.max(1, Math.min(5, Number(level) || 1));
+    const LIGHTS = [
+      [200,104,'#ffe9b8'],[178,138,'#9fe9ff'],[222,138,'#ffe9b8'],
+      [156,190,'#9fe9ff'],[200,182,'#ffe9b8'],[244,190,'#9fe9ff'],
+      [128,232,'#ffe9b8'],[200,226,'#ff9ec4'],[272,232,'#9fe9ff'],
+      [118,278,'#9fe9ff'],[170,272,'#ffe9b8'],[230,272,'#9fe9ff'],
+      [282,278,'#ffe9b8'],[86,330,'#ffe9b8'],[148,324,'#9fe9ff'],
+      [200,322,'#ff9ec4'],[252,324,'#9fe9ff'],[314,330,'#9fe9ff'],
+      [62,362,'#9fe9ff'],[132,358,'#ffe9b8'],[200,356,'#9fe9ff'],
+      [268,358,'#ffe9b8'],[338,362,'#9fe9ff']
+    ];
+    const ORNAMENTS = [
+      [168,200,6.2,'#ff9ec4'],[232,208,6.8,'#f4d58d'],
+      [140,290,6.2,'#9fe9ff'],[260,292,6.8,'#ff9ec4'],
+      [200,300,7.2,'#f4d58d'],[168,342,6.2,'#9fe9ff'],
+      [232,344,6.2,'#f4d58d']
+    ];
+    const growthX = [1,1.045,1.09,1.135,1.18][stageLevel-1];
+    const growthY = [1,1.018,1.035,1.05,1.065][stageLevel-1];
     const tier = 'nyTier' + suffix;
     const edge = 'nyEdge' + suffix;
     const star = 'nyStar' + suffix;
@@ -227,6 +245,7 @@
         '</g>' +
         '<rect x="175" y="370" width="50" height="58" rx="6" fill="#081a2e"/>' +
         '<rect x="175" y="370" width="50" height="58" rx="6" stroke="#7fd8ff" stroke-opacity=".16"/>' +
+        '<g class="ny-tree-growth" transform="translate(200 370) scale(' + growthX + ' ' + growthY + ') translate(-200 -370)">' +
         '<path class="ny-tree-tier" d="M200 58 L292 160 L250 160 L330 255 L275 255 L360 370 L40 370 L125 255 L70 255 L150 160 L108 160 Z" fill="url(#' + tier + ')" stroke="url(#' + edge + ')"/>' +
         '<path class="ny-tree-snow" d="M108 160 Q200 150 292 160"/>' +
         '<path class="ny-tree-snow" d="M70 255 Q200 240 330 255"/>' +
@@ -234,22 +253,12 @@
         '<path class="ny-garland" d="M200 92 C168 120 232 132 192 160 C156 186 244 198 202 226 C162 252 252 268 208 294 C170 318 258 332 214 356 C188 370 224 384 206 398"/>' +
         lights +
         ornaments +
+        '</g>' +
         '<g class="ny-level-extra ny-level-2">' +
-          '  <path d="M200 72 L360 370 L40 370 Z" fill="none" stroke="#8deaff" stroke-width="5" stroke-linejoin="round" opacity=".92"/>' +
-          '  <path d="M112 176 C148 204 252 204 288 176 M76 266 C126 300 274 300 324 266 M48 365 C112 398 288 398 352 365" fill="none" stroke="#9fe9ff" stroke-width="7" stroke-linecap="round" opacity=".98"/>' +
-          '  <path d="M112 176 C148 204 252 204 288 176 M76 266 C126 300 274 300 324 266 M48 365 C112 398 288 398 352 365" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 12" opacity=".95"/>' +
-          '  <g stroke="#eafcff" stroke-width="2.5">' +
-          '    <circle cx="112" cy="176" r="11" fill="#9fe9ff"/><circle cx="288" cy="176" r="11" fill="#ffe9b8"/>' +
-          '    <circle cx="76" cy="266" r="12" fill="#ff9ec4"/><circle cx="324" cy="266" r="12" fill="#9fe9ff"/>' +
-          '    <circle cx="48" cy="365" r="11" fill="#ffe9b8"/><circle cx="352" cy="365" r="11" fill="#ff9ec4"/>' +
-          '    <circle cx="200" cy="204" r="13" fill="#4a7dff"/><circle cx="200" cy="300" r="13" fill="#4a7dff"/>' +
-          '  </g>' +
-          '  <g fill="#ffffff">' +
-          '    <circle cx="108" cy="172" r="3.5"/><circle cx="284" cy="172" r="3.5"/>' +
-          '    <circle cx="72" cy="262" r="3.5"/><circle cx="320" cy="262" r="3.5"/>' +
-          '    <circle cx="44" cy="361" r="3.5"/><circle cx="348" cy="361" r="3.5"/>' +
-          '  </g>' +
-          '</g>' +
+          '<path d="M138 157 Q150 166 166 166 M262 157 Q250 166 234 166 M98 252 Q116 268 136 267 M302 252 Q284 268 264 267 M58 366 Q84 383 112 380 M342 366 Q316 383 288 380" fill="none" stroke="#397f91" stroke-width="4" stroke-linecap="round" opacity=".62"/>' +
+          '<path d="M148 162 Q200 174 252 162 M110 258 Q200 278 290 258 M66 372 Q200 392 334 372" fill="none" stroke="#b8eaff" stroke-width="1.5" stroke-linecap="round" opacity=".58"/>' +
+          '<circle cx="200" cy="205" r="3" fill="#d8f7ff" opacity=".7"/><circle cx="200" cy="300" r="3" fill="#d8f7ff" opacity=".7"/>' +
+        '</g>' +
           '<g class="ny-level-extra ny-level-3" opacity="' + (stageLevel >= 3 ? '1' : '0') + '"><path d="M150 118 Q270 170 142 224 Q270 278 145 336" fill="none" stroke="#ffe9b8" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 8"/><circle cx="200" cy="246" r="12" fill="#ffe9b8" opacity=".85"/><circle cx="200" cy="246" r="19" fill="none" stroke="#ffe9b8" stroke-opacity=".5"/></g>' +
         '<g class="ny-level-extra ny-level-4" opacity="' + (stageLevel >= 4 ? '1' : '0') + '"><path d="M82 176l4 10 10 4-10 4-4 10-4-10-10-4 10-4z M318 176l4 10 10 4-10 4-4 10-4-10-10-4 10-4z M72 342l3 8 8 3-8 3-3 8-3-8-8-3 8-3z M328 342l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#fff1c4"/><circle cx="200" cy="120" r="48" fill="none" stroke="#9fe9ff" stroke-opacity=".5" stroke-dasharray="2 9"/></g>' +
         '<g class="ny-level-extra ny-level-5" opacity="' + (stageLevel >= 5 ? '1' : '0') + '"><circle cx="200" cy="260" r="170" fill="none" stroke="#ffe9b8" stroke-opacity=".28" stroke-width="2" stroke-dasharray="1 10"/><circle cx="200" cy="48" r="88" fill="none" stroke="#ffe9b8" stroke-opacity=".55" stroke-width="2"/><path d="M200 6l5 13 13 5-13 5-5 13-5-13-13-5 13-5z M24 250l4 10 10 4-10 4-4 10-4-10-10-4 10-4z M376 250l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#ffe9b8"/></g>' +
@@ -265,7 +274,7 @@
   function renderTreeLevel(level) {
     const stageLevel = Math.max(1, Math.min(5, Number(level) || 1));
     $$('.ny-tree-art').forEach(function (el, index) {
-      el.innerHTML = treeSvg(index + 1, stageLevel);
+      el.innerHTML = buildNyCanonicalTreeSvg(index + 1, stageLevel);
       el.dataset.level = String(stageLevel);
     });
   }
@@ -403,7 +412,7 @@
       .replace(/'/g, '&apos;');
   }
 
-  function ornamentMarkup(toys) {
+  function ornamentMarkup(toys, level) {
     const groups = (toys || []).slice(0, 500).map(function (toy) {
       // Same coordinate space and clamps as the Mini App tree (viewBox 400×500),
       // so the public tree matches the Mini App exactly.
@@ -430,8 +439,11 @@
         '</g>';
     }).join('');
 
+    const stageLevel = Math.max(1, Math.min(5, Number(level) || 1));
+    const growthX = [1,1.045,1.09,1.135,1.18][stageLevel-1];
+    const growthY = [1,1.018,1.035,1.05,1.065][stageLevel-1];
     return '<svg class="ny-ornaments-svg" viewBox="0 0 400 500" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-      groups + '</svg>';
+      '<g transform="translate(200 370) scale(' + growthX + ' ' + growthY + ') translate(-200 -370)">' + groups + '</g></svg>';
   }
 
   function showOrnamentMessage(author, wish, icon) {
@@ -471,11 +483,11 @@
     modal.setAttribute('aria-hidden', 'false');
   }
 
-  function renderOrnaments(toys) {
+  function renderOrnaments(toys, level) {
     ['ny-tree-ornaments', 'ny-hero-ornaments'].forEach(function (id) {
       const layer = document.getElementById(id);
       if (!layer) return;
-      layer.innerHTML = ornamentMarkup(toys);
+      layer.innerHTML = ornamentMarkup(toys, level);
       layer.querySelectorAll('.ny-ornament').forEach(function (ornament) {
         function openMessage() {
           showOrnamentMessage(
@@ -582,7 +594,7 @@
       setText('ny-event-note', data.preview
         ? 'Предпросмотр события: ёлка ещё не открыта для всех, но украшения на ней реальные. Нарядить ёлку можно в Telegram Mini App.'
         : 'Статистика обновляется автоматически. Нарядить ёлку можно в Telegram Mini App.');
-      renderOrnaments(placements);
+      renderOrnaments(placements, level);
     } catch (e) {
       setEventEnabled(false);
       setEventOffline('Новогоднее событие сейчас недоступно. Основная часть сайта продолжает работать.');
@@ -598,6 +610,8 @@
     initTreeTilt();
     loadEvent();
     // Keep the website synchronized with bot event-mode changes.
-    window.setInterval(loadEvent, 60000);
+    window.setInterval(loadEvent, 15000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) loadEvent(); });
+    window.addEventListener('focus', loadEvent);
   });
 })();
