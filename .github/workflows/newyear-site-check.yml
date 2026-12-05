@@ -38,8 +38,8 @@ jobs:
           assert "progress.level || data.level || levelForTotal(total)" in js
           for level in range(2, 6):
               assert f"ny-level-{level}" in js, f"Missing level {level} artwork"
-          css_clean = re.sub(r"/\\*.*?\\*/", "", css, flags=re.S)
-          css_clean = re.sub(r"""(['"]).*?\\1""", "", css_clean, flags=re.S)
+          css_clean = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+          css_clean = re.sub(r"""(['"]).*?\1""", "", css_clean, flags=re.S)
           assert css_clean.count("{") == css_clean.count("}"), "Unbalanced CSS braces"
           assert ".ny-tree-art svg.ny-tree-level-2" in css
           print("New Year website level artwork and CSS: OK")
