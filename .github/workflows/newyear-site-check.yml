@@ -1,0 +1,46 @@
+name: New Year site checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "site/js/newyear.js"
+      - "site/css/newyear.css"
+      - ".github/workflows/newyear-site-check.yml"
+  push:
+    branches: [fix/newyear-tree-level-sync]
+    paths:
+      - "site/js/newyear.js"
+      - "site/css/newyear.css"
+      - ".github/workflows/newyear-site-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-newyear-site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: JavaScript syntax
+        run: node --check site/js/newyear.js
+      - name: Validate level artwork and CSS
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+
+          js = Path("site/js/newyear.js").read_text(encoding="utf-8")
+          css = Path("site/css/newyear.css").read_text(encoding="utf-8")
+          assert "progress.level || data.level || levelForTotal(total)" in js
+          for level in range(2, 6):
+              assert f"ny-level-{level}" in js, f"Missing level {level} artwork"
+          css_clean = re.sub(r"/\\*.*?\\*/", "", css, flags=re.S)
+          css_clean = re.sub(r"""(['"]).*?\\1""", "", css_clean, flags=re.S)
+          assert css_clean.count("{") == css_clean.count("}"), "Unbalanced CSS braces"
+          assert ".ny-tree-art svg.ny-tree-level-2" in css
+          print("New Year website level artwork and CSS: OK")
+          PY
