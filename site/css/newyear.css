@@ -1189,3 +1189,21 @@ body.ny-event-disabled .ny-event { display: none !important; }
 .ny-ornament-message-author { margin: 0 0 12px; font-size: 12px; }
 .ny-ornament-message-text { padding: 13px 12px; border-radius: 13px; background: rgba(255,255,255,.045); font-size: 14px; line-height: 1.5; }
 .ny-ornament-message-close { top: 8px; right: 9px; width: 30px; height: 30px; font-size: 22px; }
+
+/* Level 2 is a visible visual milestone: a second icy outline and three bright garlands. */
+.ny-tree-art .ny-tree-level-2 .ny-level-2,
+.ny-tree-art .ny-tree-level-3 .ny-level-2,
+.ny-tree-art .ny-tree-level-4 .ny-level-2,
+.ny-tree-art .ny-tree-level-5 .ny-level-2 {
+  opacity: 1;
+  filter: drop-shadow(0 0 7px rgba(125,225,255,.95)) drop-shadow(0 0 15px rgba(56,189,248,.72));
+}
+.ny-tree-art .ny-tree-level-2 .ny-level-2 path,
+.ny-tree-art .ny-tree-level-3 .ny-level-2 path,
+.ny-tree-art .ny-tree-level-4 .ny-level-2 path,
+.ny-tree-art .ny-tree-level-5 .ny-level-2 path {
+  stroke-width: 7;
+}
+.ny-tree-art svg.ny-tree-level-2 {
+  filter: drop-shadow(0 0 18px rgba(90,210,255,.52)) drop-shadow(0 0 34px rgba(56,189,248,.24));
+}
