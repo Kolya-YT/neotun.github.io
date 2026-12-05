@@ -274,7 +274,7 @@
   function renderTreeLevel(level) {
     const stageLevel = Math.max(1, Math.min(5, Number(level) || 1));
     $$('.ny-tree-art').forEach(function (el, index) {
-      el.innerHTML = treeSvg(index + 1, stageLevel);
+      el.innerHTML = buildNyCanonicalTreeSvg(index + 1, stageLevel);
       el.dataset.level = String(stageLevel);
     });
   }
