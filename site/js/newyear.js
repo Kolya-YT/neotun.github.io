@@ -234,17 +234,23 @@
         '<path class="ny-garland" d="M200 92 C168 120 232 132 192 160 C156 186 244 198 202 226 C162 252 252 268 208 294 C170 318 258 332 214 356 C188 370 224 384 206 398"/>' +
         lights +
         ornaments +
-        '<g class="ny-level-extra ny-level-2" opacity="' + (stageLevel >= 2 ? '1' : '0') + '">' +
-          '<path d="M118 178 C160 210 240 210 282 178 C330 218 280 250 200 258 C120 266 70 302 118 342" fill="none" stroke="#9fe9ff" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 8" opacity=".9"/>' +
-          '<g stroke="#e8fbff" stroke-width="2">' +
-            '<circle cx="112" cy="212" r="11" fill="#9fe9ff"/><circle cx="288" cy="212" r="11" fill="#ffe9b8"/>' +
-            '<circle cx="92" cy="300" r="10" fill="#ff9ec4"/><circle cx="308" cy="300" r="10" fill="#9fe9ff"/>' +
-            '<circle cx="154" cy="246" r="9" fill="#ffe9b8"/><circle cx="246" cy="246" r="9" fill="#ff9ec4"/>' +
-            '<circle cx="146" cy="338" r="10" fill="#9fe9ff"/><circle cx="254" cy="338" r="10" fill="#ffe9b8"/>' +
+        '<g class="ny-level-extra ny-level-2">' +
+          '  <path d="M200 72 L360 370 L40 370 Z" fill="none" stroke="#8deaff" stroke-width="5" stroke-linejoin="round" opacity=".92"/>' +
+          '  <path d="M112 176 C148 204 252 204 288 176 M76 266 C126 300 274 300 324 266 M48 365 C112 398 288 398 352 365" fill="none" stroke="#9fe9ff" stroke-width="7" stroke-linecap="round" opacity=".98"/>' +
+          '  <path d="M112 176 C148 204 252 204 288 176 M76 266 C126 300 274 300 324 266 M48 365 C112 398 288 398 352 365" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 12" opacity=".95"/>' +
+          '  <g stroke="#eafcff" stroke-width="2.5">' +
+          '    <circle cx="112" cy="176" r="11" fill="#9fe9ff"/><circle cx="288" cy="176" r="11" fill="#ffe9b8"/>' +
+          '    <circle cx="76" cy="266" r="12" fill="#ff9ec4"/><circle cx="324" cy="266" r="12" fill="#9fe9ff"/>' +
+          '    <circle cx="48" cy="365" r="11" fill="#ffe9b8"/><circle cx="352" cy="365" r="11" fill="#ff9ec4"/>' +
+          '    <circle cx="200" cy="204" r="13" fill="#4a7dff"/><circle cx="200" cy="300" r="13" fill="#4a7dff"/>' +
+          '  </g>' +
+          '  <g fill="#ffffff">' +
+          '    <circle cx="108" cy="172" r="3.5"/><circle cx="284" cy="172" r="3.5"/>' +
+          '    <circle cx="72" cy="262" r="3.5"/><circle cx="320" cy="262" r="3.5"/>' +
+          '    <circle cx="44" cy="361" r="3.5"/><circle cx="348" cy="361" r="3.5"/>' +
+          '  </g>' +
           '</g>' +
-          '<g fill="#ffffff" opacity=".8"><circle cx="108" cy="208" r="3"/><circle cx="284" cy="208" r="3"/><circle cx="89" cy="296" r="2.8"/><circle cx="305" cy="296" r="2.8"/><circle cx="151" cy="243" r="2.5"/><circle cx="243" cy="243" r="2.5"/><circle cx="142" cy="334" r="2.8"/><circle cx="250" cy="334" r="2.8"/></g>' +
-        '</g>' +
-        '<g class="ny-level-extra ny-level-3" opacity="' + (stageLevel >= 3 ? '1' : '0') + '"><path d="M150 118 Q270 170 142 224 Q270 278 145 336" fill="none" stroke="#ffe9b8" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 8"/><circle cx="200" cy="246" r="12" fill="#ffe9b8" opacity=".85"/><circle cx="200" cy="246" r="19" fill="none" stroke="#ffe9b8" stroke-opacity=".5"/></g>' +
+          '<g class="ny-level-extra ny-level-3" opacity="' + (stageLevel >= 3 ? '1' : '0') + '"><path d="M150 118 Q270 170 142 224 Q270 278 145 336" fill="none" stroke="#ffe9b8" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 8"/><circle cx="200" cy="246" r="12" fill="#ffe9b8" opacity=".85"/><circle cx="200" cy="246" r="19" fill="none" stroke="#ffe9b8" stroke-opacity=".5"/></g>' +
         '<g class="ny-level-extra ny-level-4" opacity="' + (stageLevel >= 4 ? '1' : '0') + '"><path d="M82 176l4 10 10 4-10 4-4 10-4-10-10-4 10-4z M318 176l4 10 10 4-10 4-4 10-4-10-10-4 10-4z M72 342l3 8 8 3-8 3-3 8-3-8-8-3 8-3z M328 342l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#fff1c4"/><circle cx="200" cy="120" r="48" fill="none" stroke="#9fe9ff" stroke-opacity=".5" stroke-dasharray="2 9"/></g>' +
         '<g class="ny-level-extra ny-level-5" opacity="' + (stageLevel >= 5 ? '1' : '0') + '"><circle cx="200" cy="260" r="170" fill="none" stroke="#ffe9b8" stroke-opacity=".28" stroke-width="2" stroke-dasharray="1 10"/><circle cx="200" cy="48" r="88" fill="none" stroke="#ffe9b8" stroke-opacity=".55" stroke-width="2"/><path d="M200 6l5 13 13 5-13 5-5 13-5-13-13-5 13-5z M24 250l4 10 10 4-10 4-4 10-4-10-10-4 10-4z M376 250l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#ffe9b8"/></g>' +
         '<g>' +
