@@ -9,7 +9,7 @@
   const REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const EVENT_API = 'https://app.neotun.ru/api/v1/christmas/public';
   const EVENT_THEME_ID = 'ny-event-theme';
-  const EVENT_THEME_HREF = '/css/newyear.css?v=20261205-unique-ornaments';
+  const EVENT_THEME_HREF = '/css/newyear.css?v=20261205-tree-level-sync';
 
   const NEW_YEAR_2027 = Date.parse('2027-01-01T00:00:00+03:00');
   let countdownTimer = null;
