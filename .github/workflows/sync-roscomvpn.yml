@@ -31,21 +31,21 @@ jobs:
         with:
           python-version: "3.x"
 
-      - name: Sync official routing rules
+      - name: Sync official routing rules and app install links
         run: python .github/scripts/sync_roscomvpn.py
 
-      - name: Commit updated profile
+      - name: Commit updated profile and install links
         id: commit
         run: |
-          if git diff --quiet -- routing/ROSCOMVPN_UNIVERSAL_DEFAULT.json site/routing/ROSCOMVPN_UNIVERSAL_DEFAULT.json; then
+          if git diff --quiet -- routing/ site/routing/; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "No routing changes to publish."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add routing/ROSCOMVPN_UNIVERSAL_DEFAULT.json site/routing/ROSCOMVPN_UNIVERSAL_DEFAULT.json
-          git commit -m "chore: sync official RoscomVPN routing profile"
+          git add routing/ site/routing/
+          git commit -m "chore: sync official routing profile and install links"
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
