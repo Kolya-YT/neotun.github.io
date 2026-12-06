@@ -13,7 +13,6 @@ on:
 
 permissions:
   contents: write
-  actions: write
 
 concurrency:
   group: roscomvpn-routing-sync
@@ -48,11 +47,3 @@ jobs:
           git commit -m "chore: sync official routing profile and install links"
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"
-
-      # GITHUB_TOKEN pushes do not start other push-triggered workflows.
-      # Explicitly rebuild Pages after scheduled/manual profile updates.
-      - name: Deploy updated routing profile
-        if: steps.commit.outputs.changed == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh api --method POST "repos/${{ github.repository }}/actions/workflows/jekyll-gh-pages.yml/dispatches" -f ref=main
