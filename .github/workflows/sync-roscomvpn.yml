@@ -50,6 +50,10 @@ jobs:
             echo "Verified official ${asset}.dat: $actual"
           done
 
+      - name: Configure GitHub Pages base URL
+        id: pages
+        uses: actions/configure-pages@v5
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -58,6 +62,7 @@ jobs:
       - name: Sync official routing rules and app install links
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          PUBLIC_ROUTING_BASE_URL: ${{ steps.pages.outputs.base_url }}
         run: python .github/scripts/sync_roscomvpn.py
 
       - name: Run routing pipeline and client compatibility tests
