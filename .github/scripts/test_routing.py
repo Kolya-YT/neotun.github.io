@@ -2,6 +2,7 @@ import base64
 import copy
 import importlib.util
 import json
+import os
 import unittest
 from pathlib import Path
 
@@ -31,6 +32,7 @@ def template():
 
 class RoutingPipelineTests(unittest.TestCase):
     def setUp(self):
+        os.environ["PUBLIC_ROUTING_BASE_URL"] = "https://example.github.io"
         self.happ = template()
         self.incy = template()
         self.overrides = {
@@ -47,8 +49,8 @@ class RoutingPipelineTests(unittest.TestCase):
         self.assertNotIn("geosite:whitelist", profile["DirectSites"])
         self.assertIn("geosite:category-ads", profile["BlockSites"])
         self.assertIn("geosite:whitelist", self.happ["DirectSites"])
-        self.assertEqual(profile["Geoipurl"], sync.DEFAULT_GEOIP_URL)
-        self.assertEqual(profile["Geositeurl"], sync.DEFAULT_GEOSITE_URL)
+        self.assertEqual(profile["Geoipurl"], "https://example.github.io/routing/geoip.dat")
+        self.assertEqual(profile["Geositeurl"], "https://example.github.io/routing/geosite.dat")
 
     def test_both_client_links_decode_to_identical_profile(self):
         profile = sync.build_profile(self.happ, self.incy, self.overrides)
