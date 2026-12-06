@@ -52,7 +52,7 @@ jobs:
       # GITHUB_TOKEN pushes do not start other push-triggered workflows.
       # Explicitly rebuild Pages after scheduled/manual profile updates.
       - name: Deploy updated routing profile
-        if: steps.commit.outputs.changed == 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        if: steps.commit.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api --method POST "repos/${{ github.repository }}/actions/workflows/jekyll-gh-pages.yml/dispatches" -f ref=main
