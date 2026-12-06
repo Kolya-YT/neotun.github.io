@@ -29,8 +29,20 @@ jobs:
           test -s routing/geosite.dat
           test -s routing/geoip.dat
           mkdir -p site/routing
-          cp routing/geoip.dat routing/geosite.dat routing/ROSCOMVPN_UNIVERSAL_DEFAULT.json routing/HAPP_DEFAULT.DEEPLINK routing/INCY_DEFAULT.DEEPLINK routing/index.html site/routing/
+          cp routing/geoip.dat routing/geosite.dat routing/ROSCOMVPN_UNIVERSAL_DEFAULT.json routing/HAPP_DEFAULT.DEEPLINK routing/INCY_DEFAULT.DEEPLINK site/routing/
+          if [ -s routing/index.html ]; then
+            cp routing/index.html site/routing/index.html
+          else
+            happ_link="$(cat routing/HAPP_DEFAULT.DEEPLINK)"
+            incy_link="$(cat routing/INCY_DEFAULT.DEEPLINK)"
+            cat > site/routing/index.html <<EOF
+          <!doctype html>
+          <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>NeoTUN — установка маршрутизации</title></head>
+          <body><main><h1>Установка маршрутизации NeoTUN</h1><p><a href="$happ_link">Установить в Happ</a></p><p><a href="$incy_link">Установить в INCY</a></p></main></body></html>
+          EOF
+          fi
           test -s site/routing/geosite.dat
+          test -s site/routing/index.html
 
       - uses: actions/upload-pages-artifact@v3
         with:
