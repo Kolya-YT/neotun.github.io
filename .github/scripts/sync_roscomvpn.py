@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the public universal profile and install links from official templates."""
+"""Build validated Happ/INCY routing profiles from official RoscomVPN templates."""
 import base64
 import json
 import os
@@ -10,23 +10,22 @@ SOURCES = {
     "happ": "https://raw.githubusercontent.com/hydraponique/roscomvpn-routing/main/HAPP/DEFAULT.JSON",
     "incy": "https://raw.githubusercontent.com/hydraponique/roscomvpn-routing/main/INCY/DEFAULT.JSON",
 }
+ROOT = Path(__file__).resolve().parents[2]
 METADATA_KEYS = {"Name", "Geoipurl", "Geositeurl", "LastUpdated"}
+RULE_LIST_KEYS = ("DirectSites", "DirectIp", "ProxySites", "ProxyIp", "BlockSites", "BlockIp")
+GEOSET_KEYS = ("DirectSites", "ProxySites", "BlockSites")
+DEFAULT_GEOSITE_URL = "https://raw.githubusercontent.com/Kolya-YT/neotun.github.io/main/routing/geosite.dat"
+MIN_PROFILE_TIMESTAMP = 1796557620
 
 
 def load_json(url):
-    headers = {
-        "User-Agent": "NeoTUN-RoscomVPN-Sync/1.0",
-        "Accept": "application/vnd.github+json",
-    }
-    # GitHub API has a very small unauthenticated rate limit. Use the
-    # workflow-scoped token when available; raw.githubusercontent.com remains public.
+    headers = {"User-Agent": "NeoTUN-RoscomVPN-Sync/2.0", "Accept": "application/vnd.github+json"}
     token = os.environ.get("GITHUB_TOKEN")
     if token and "api.github.com/" in url:
         headers["Authorization"] = f"Bearer {token}"
     request = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(request, timeout=30) as response:
-        payload = response.read()
-    value = json.loads(payload)
+        value = json.loads(response.read())
     if not isinstance(value, dict):
         raise ValueError(f"Expected a JSON object from {url}")
     return value
@@ -39,105 +38,127 @@ def validate_official_template(template, source_name):
     }
     for key, base in expected_assets.items():
         value = template.get(key, "")
-        # Official templates may pin a 12-digit data tag or use the rolling URL.
-        if not (value == f"{base}/release/{key.lower().replace('url', '')}.dat" or
-                value.startswith(base + "@") and
-                value.endswith("/release/" + ("geoip.dat" if key == "Geoipurl" else "geosite.dat")) and
-                value[len(base) + 1:].split("/", 1)[0].isdigit() and
-                len(value[len(base) + 1:].split("/", 1)[0]) == 12):
+        rolling = f"{base}/release/{'geoip' if key == 'Geoipurl' else 'geosite'}.dat"
+        pinned_prefix = base + "@"
+        pinned_name = "/release/" + ("geoip.dat" if key == "Geoipurl" else "geosite.dat")
+        pinned = value.startswith(pinned_prefix) and value.endswith(pinned_name)
+        if pinned:
+            tag = value[len(pinned_prefix):-len(pinned_name)]
+            pinned = len(tag) == 12 and tag.isdigit()
+        if value != rolling and not pinned:
             raise ValueError(f"{source_name}.{key} is not a valid official asset URL: {value!r}")
-
     try:
         updated = int(template["LastUpdated"])
     except (KeyError, TypeError, ValueError) as exc:
         raise ValueError(f"{source_name}.LastUpdated must be a Unix timestamp") from exc
     if updated <= 0:
         raise ValueError(f"{source_name}.LastUpdated must be positive")
+    for key in RULE_LIST_KEYS:
+        values = template.get(key)
+        if not isinstance(values, list) or not all(isinstance(x, str) and x.strip() for x in values):
+            raise ValueError(f"{source_name}.{key} must be a list of non-empty strings")
 
-    for key in ("DirectSites", "DirectIp", "ProxySites", "ProxyIp", "BlockSites", "BlockIp"):
-        if not isinstance(template.get(key), list):
-            raise ValueError(f"{source_name}.{key} must be a list")
 
-happ = load_json(SOURCES["happ"])
-incy = load_json(SOURCES["incy"])
-validate_official_template(happ, "HAPP")
-validate_official_template(incy, "INCY")
+def apply_overrides(profile, overrides):
+    """Apply explicit local additions/removals without editing upstream source data."""
+    if not isinstance(overrides, dict) or overrides.get("schema_version") != 1:
+        raise ValueError("routing/overrides.json must use schema_version=1")
+    rules = overrides.get("rules", {})
+    if not isinstance(rules, dict):
+        raise ValueError("overrides.rules must be an object")
+    for key, changes in rules.items():
+        if key not in RULE_LIST_KEYS or not isinstance(changes, dict):
+            raise ValueError(f"Invalid override section: {key!r}")
+        add = changes.get("add", [])
+        remove = changes.get("remove", [])
+        if not isinstance(add, list) or not isinstance(remove, list):
+            raise ValueError(f"{key}.add and {key}.remove must be arrays")
+        if not all(isinstance(x, str) and x.strip() for x in add + remove):
+            raise ValueError(f"{key} overrides must contain non-empty strings")
+        current = list(profile[key])
+        remove_set = set(remove)
+        current = [item for item in current if item not in remove_set]
+        for item in add:
+            if item not in current:
+                current.append(item)
+        profile[key] = current
+    return profile
 
-# One shared profile is safe only while both official clients use identical rules.
-happ_rules = {k: v for k, v in happ.items() if k not in METADATA_KEYS}
-incy_rules = {k: v for k, v in incy.items() if k not in METADATA_KEYS}
-if happ_rules != incy_rules:
-    raise SystemExit(
-        "HAPP and INCY routing rules differ; refusing to publish a universal profile."
-    )
 
-profile = dict(incy)
-profile["Name"] = "RoscomVPN"
-# Force existing Happ/INCY installations to fetch the replacement GeoSite file.
-# Keep this migration timestamp stable; later upstream timestamps supersede it.
-profile["LastUpdated"] = str(max(
-    int(happ["LastUpdated"]),
-    int(incy["LastUpdated"]),
-    1796557620,  # 2026-12-06: migration to the repository-hosted GeoSite database
-))
+def build_profile(happ, incy, overrides):
+    validate_official_template(happ, "HAPP")
+    validate_official_template(incy, "INCY")
+    happ_rules = {k: v for k, v in happ.items() if k not in METADATA_KEYS}
+    incy_rules = {k: v for k, v in incy.items() if k not in METADATA_KEYS}
+    if happ_rules != incy_rules:
+        raise ValueError("HAPP and INCY routing rules differ; refusing to publish an unverified universal profile")
+    profile = dict(incy)
+    profile["Name"] = "RoscomVPN"
+    profile["LastUpdated"] = str(max(int(happ["LastUpdated"]), int(incy["LastUpdated"]), MIN_PROFILE_TIMESTAMP))
+    profile["Geositeurl"] = DEFAULT_GEOSITE_URL
+    apply_overrides(profile, overrides)
+    validate_profile(profile)
+    return profile
 
-# Serve the Xray geosite database built and validated by this repository.
-# This avoids depending on upstream release timing or inaccessible upstream permissions.
-profile["Geositeurl"] = (
-    "https://raw.githubusercontent.com/Kolya-YT/neotun.github.io/main/routing/geosite.dat"
-)
 
-# Official clients import routing through app-specific onadd deep links.
-compact_json = json.dumps(profile, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-payload = base64.b64encode(compact_json).decode("ascii")
-happ_link = f"happ://routing/onadd/{payload}"
-incy_link = f"incy://routing/onadd/{payload}"
+def validate_profile(profile):
+    for key in RULE_LIST_KEYS:
+        if not isinstance(profile.get(key), list):
+            raise ValueError(f"Profile.{key} must be an array")
+    for key in GEOSET_KEYS:
+        for item in profile[key]:
+            if item.startswith("geosite:") and not item.split(":", 1)[1]:
+                raise ValueError(f"Empty GeoSite reference in {key}")
+    for key in ("GlobalProxy", "UseChunkFiles", "FakeDNS"):
+        if key in profile and profile[key] not in ("true", "false"):
+            raise ValueError(f"{key} must be the string 'true' or 'false'")
+    if profile.get("RouteOrder") not in ("block-proxy-direct", "proxy-direct-block", "direct-proxy-block"):
+        raise ValueError(f"Unsupported RouteOrder: {profile.get('RouteOrder')!r}")
 
-landing_page = f"""<!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
-  <title>NeoTUN — установка маршрутизации</title>
-  <style>
-    :root {{ color-scheme: dark; font-family: system-ui, sans-serif; background: #0b1020; color: #eef2ff; }}
-    body {{ margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box; }}
-    main {{ width: min(100%, 520px); }}
-    h1 {{ font-size: 1.7rem; margin-bottom: 8px; }}
-    p {{ color: #aab4ce; line-height: 1.55; }}
-    .card {{ display: block; margin: 14px 0; padding: 18px; border: 1px solid #293653; border-radius: 16px; background: #141d32; color: inherit; text-decoration: none; }}
-    .card strong {{ display: block; font-size: 1.1rem; margin-bottom: 5px; }}
-    .card span {{ color: #aab4ce; font-size: .92rem; }}
-    .hint {{ font-size: .85rem; margin-top: 22px; }}
-  </style>
-</head>
-<body>
-  <main>
-    <h1>Установка маршрутизации NeoTUN</h1>
-    <p>Выбери приложение. Откроется импорт актуального профиля и его добавление в приложение.</p>
-    <a class="card" href="{happ_link}"><strong>Установить в Happ</strong><span>Добавить и активировать профиль</span></a>
-    <a class="card" href="{incy_link}"><strong>Установить в INCY</strong><span>Добавить и активировать профиль</span></a>
-    <p class="hint">Профиль обновляется автоматически из официального источника. Если приложение не открылось, открой страницу на устройстве с установленным клиентом.</p>
-  </main>
-</body>
-</html>
-"""
 
-outputs = {
-    Path("routing/ROSCOMVPN_UNIVERSAL_DEFAULT.json"): json.dumps(profile, ensure_ascii=False, indent=2) + "\n",
-    Path("site/routing/ROSCOMVPN_UNIVERSAL_DEFAULT.json"): json.dumps(profile, ensure_ascii=False, indent=2) + "\n",
-    Path("routing/HAPP_DEFAULT.DEEPLINK"): happ_link + "\n",
-    Path("routing/INCY_DEFAULT.DEEPLINK"): incy_link + "\n",
-    Path("site/routing/HAPP_DEFAULT.DEEPLINK"): happ_link + "\n",
-    Path("site/routing/INCY_DEFAULT.DEEPLINK"): incy_link + "\n",
-    Path("site/routing/index.html"): landing_page,
-}
+def encode_deeplink(scheme, profile):
+    compact = json.dumps(profile, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return f"{scheme}://routing/onadd/{base64.b64encode(compact).decode('ascii')}"
 
-for output, content in outputs.items():
-    output.parent.mkdir(parents=True, exist_ok=True)
-    if output.exists() and output.read_text(encoding="utf-8") == content:
-        print(f"{output} is already up to date.")
-        continue
-    output.write_text(content, encoding="utf-8")
-    print(f"Updated {output}")
+
+def generate_outputs(profile):
+    happ_link = encode_deeplink("happ", profile)
+    incy_link = encode_deeplink("incy", profile)
+    landing = f"""<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>NeoTUN — установка маршрутизации</title>
+<style>:root{{color-scheme:dark;font-family:system-ui,sans-serif;background:#0b1020;color:#eef2ff}}body{{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box}}main{{width:min(100%,520px)}}p{{color:#aab4ce;line-height:1.55}}.card{{display:block;margin:14px 0;padding:18px;border:1px solid #293653;border-radius:16px;background:#141d32;color:inherit;text-decoration:none}}.card strong{{display:block;font-size:1.1rem;margin-bottom:5px}}.card span{{color:#aab4ce;font-size:.92rem}}</style></head>
+<body><main><h1>Установка маршрутизации NeoTUN</h1><p>Выбери приложение для импорта актуального профиля.</p>
+<a class="card" href="{happ_link}"><strong>Установить в Happ</strong><span>Добавить профиль</span></a>
+<a class="card" href="{incy_link}"><strong>Установить в INCY</strong><span>Добавить профиль</span></a>
+<p>Правила обновляются автоматически из официального источника с локальными дополнениями NeoTUN.</p></main></body></html>"""
+    outputs = {
+        "routing/ROSCOMVPN_UNIVERSAL_DEFAULT.json": json.dumps(profile, ensure_ascii=False, indent=2) + "\n",
+        "site/routing/ROSCOMVPN_UNIVERSAL_DEFAULT.json": json.dumps(profile, ensure_ascii=False, indent=2) + "\n",
+        "routing/HAPP_DEFAULT.DEEPLINK": happ_link + "\n",
+        "routing/INCY_DEFAULT.DEEPLINK": incy_link + "\n",
+        "site/routing/HAPP_DEFAULT.DEEPLINK": happ_link + "\n",
+        "site/routing/INCY_DEFAULT.DEEPLINK": incy_link + "\n",
+        "site/routing/index.html": landing,
+    }
+    for relative, content in outputs.items():
+        path = ROOT / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if not path.exists() or path.read_text(encoding="utf-8") != content:
+            path.write_text(content, encoding="utf-8")
+            print(f"Updated {relative}")
+        else:
+            print(f"{relative} is already up to date.")
+
+
+def main():
+    happ = load_json(SOURCES["happ"])
+    incy = load_json(SOURCES["incy"])
+    overrides_path = ROOT / "routing/overrides.json"
+    overrides = json.loads(overrides_path.read_text(encoding="utf-8"))
+    profile = build_profile(happ, incy, overrides)
+    generate_outputs(profile)
+
+
+if __name__ == "__main__":
+    main()
