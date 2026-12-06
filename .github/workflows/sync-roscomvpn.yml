@@ -31,6 +31,8 @@ jobs:
           python-version: "3.x"
 
       - name: Sync official routing rules and app install links
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: python .github/scripts/sync_roscomvpn.py
 
       - name: Commit updated profile and install links
