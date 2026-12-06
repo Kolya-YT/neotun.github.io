@@ -422,3 +422,35 @@
   .dl-howto { grid-template-columns: 1fr; }
   .dl-clients, .dl-platforms { grid-template-columns: 1fr; }
 }
+
+
+/* iPhone App Store region help */
+.dl-ios-guide {
+  margin-top: 22px;
+  padding: 18px 20px;
+  border: 1px solid var(--border2);
+  border-radius: var(--r-lg);
+  background: rgba(255,255,255,.025);
+}
+.dl-ios-guide h4 {
+  font-family: var(--font-d);
+  font-size: 15px;
+  margin: 0 0 10px;
+}
+.dl-ios-guide p, .dl-ios-guide li {
+  color: var(--text2);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.dl-ios-guide ol { padding-left: 20px; margin: 10px 0 14px; }
+.dl-ios-guide li { padding-left: 3px; margin: 5px 0; }
+.dl-ios-guide .dl-ios-warning {
+  padding: 12px 14px;
+  border-left: 3px solid var(--yellow);
+  background: rgba(251,191,36,.07);
+  border-radius: 0 8px 8px 0;
+}
+.dl-ios-guide a { color: var(--accent); font-weight: 700; }
+@media (max-width: 480px) {
+  .dl-ios-guide { padding: 15px; }
+}
