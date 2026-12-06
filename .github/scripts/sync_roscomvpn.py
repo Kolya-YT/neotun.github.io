@@ -8,7 +8,11 @@ SOURCES = {
     "happ": "https://raw.githubusercontent.com/hydraponique/roscomvpn-routing/main/HAPP/DEFAULT.JSON",
     "incy": "https://raw.githubusercontent.com/hydraponique/roscomvpn-routing/main/INCY/DEFAULT.JSON",
 }
-OUTPUT = Path("routing/ROSCOMVPN_UNIVERSAL_DEFAULT.json")
+OUTPUTS = (
+    Path("routing/ROSCOMVPN_UNIVERSAL_DEFAULT.json"),
+    # Both GitHub Pages and Netlify publish the ./site directory, not repo root.
+    Path("site/routing/ROSCOMVPN_UNIVERSAL_DEFAULT.json"),
+)
 METADATA_KEYS = {"Name", "Geoipurl", "Geositeurl", "LastUpdated"}
 
 
@@ -75,10 +79,11 @@ profile = dict(incy)
 profile["Name"] = "RoscomVPN"
 profile["LastUpdated"] = str(max(int(happ["LastUpdated"]), int(incy["LastUpdated"])))
 
-OUTPUT.parent.mkdir(parents=True, exist_ok=True)
 rendered = json.dumps(profile, ensure_ascii=False, indent=2) + "\n"
-if OUTPUT.exists() and OUTPUT.read_text(encoding="utf-8") == rendered:
-    print("Universal profile is already up to date.")
-else:
-    OUTPUT.write_text(rendered, encoding="utf-8")
-    print(f"Updated {OUTPUT}")
+for output in OUTPUTS:
+    output.parent.mkdir(parents=True, exist_ok=True)
+    if output.exists() and output.read_text(encoding="utf-8") == rendered:
+        print(f"{output} is already up to date.")
+        continue
+    output.write_text(rendered, encoding="utf-8")
+    print(f"Updated {output}")
