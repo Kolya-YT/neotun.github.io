@@ -47,7 +47,7 @@ class RoutingPipelineTests(unittest.TestCase):
         self.assertNotIn("geosite:whitelist", profile["DirectSites"])
         self.assertIn("geosite:category-ads", profile["BlockSites"])
         self.assertIn("geosite:whitelist", self.happ["DirectSites"])
-        self.assertEqual(profile["Geositeurl"], sync.DEFAULT_GEOSITE_URL)
+        self.assertEqual(profile["Geoipurl"], sync.DEFAULT_GEOIP_URL)\n        self.assertEqual(profile["Geositeurl"], sync.DEFAULT_GEOSITE_URL)
 
     def test_both_client_links_decode_to_identical_profile(self):
         profile = sync.build_profile(self.happ, self.incy, self.overrides)
