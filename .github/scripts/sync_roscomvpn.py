@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parents[2]
 METADATA_KEYS = {"Name", "Geoipurl", "Geositeurl", "LastUpdated"}
 RULE_LIST_KEYS = ("DirectSites", "DirectIp", "ProxySites", "ProxyIp", "BlockSites", "BlockIp")
 GEOSET_KEYS = ("DirectSites", "ProxySites", "BlockSites")
-DEFAULT_GEOIP_URL = "https://raw.githubusercontent.com/Kolya-YT/neotun.github.io/main/routing/geoip.dat"
-DEFAULT_GEOSITE_URL = "https://raw.githubusercontent.com/Kolya-YT/neotun.github.io/main/routing/geosite.dat"
+DEFAULT_GEOIP_URL = "geoip.dat"
+DEFAULT_GEOSITE_URL = "geosite.dat"
 MIN_PROFILE_TIMESTAMP = 1796557620
 
 
@@ -96,8 +96,11 @@ def build_profile(happ, incy, overrides):
     profile = dict(incy)
     profile["Name"] = "RoscomVPN"
     profile["LastUpdated"] = str(max(int(happ["LastUpdated"]), int(incy["LastUpdated"]), MIN_PROFILE_TIMESTAMP))
-    profile["Geoipurl"] = DEFAULT_GEOIP_URL
-    profile["Geositeurl"] = DEFAULT_GEOSITE_URL
+    public_base = os.environ.get("PUBLIC_ROUTING_BASE_URL", "").rstrip("/")
+    if not public_base.startswith("https://"):
+        raise ValueError("PUBLIC_ROUTING_BASE_URL must be an HTTPS GitHub Pages base URL")
+    profile["Geoipurl"] = f"{public_base}/routing/geoip.dat"
+    profile["Geositeurl"] = f"{public_base}/routing/geosite.dat"
     apply_overrides(profile, overrides)
     validate_profile(profile)
     return profile
@@ -143,7 +146,7 @@ def generate_outputs(profile):
         "site/routing/INCY_DEFAULT.DEEPLINK": incy_link + "\n",
         "site/routing/index.html": landing,
     }
-    for relative, content in outputs.items():
+    # Keep both geodata binaries inside the same Pages artifact as the profile.\n    # A failed Pages deployment leaves the previously deployed profile and data together.\n    for asset in ("geoip.dat", "geosite.dat"):\n        source = ROOT / "routing" / asset\n        if not source.is_file() or source.stat().st_size == 0:\n            raise ValueError(f"Required geodata file is missing or empty: {source}")\n        destination = ROOT / "site" / "routing" / asset\n        destination.parent.mkdir(parents=True, exist_ok=True)\n        destination.write_bytes(source.read_bytes())\n\n    for relative, content in outputs.items():
         path = ROOT / relative
         path.parent.mkdir(parents=True, exist_ok=True)
         if not path.exists() or path.read_text(encoding="utf-8") != content:
