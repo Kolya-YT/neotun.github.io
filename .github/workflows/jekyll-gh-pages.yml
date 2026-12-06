@@ -23,6 +23,15 @@ jobs:
 
       - uses: actions/configure-pages@v5
 
+      - name: Assemble canonical routing assets into Pages artifact
+        run: |
+          set -euo pipefail
+          test -s routing/geosite.dat
+          test -s routing/geoip.dat
+          mkdir -p site/routing
+          cp routing/geoip.dat routing/geosite.dat routing/ROSCOMVPN_UNIVERSAL_DEFAULT.json routing/HAPP_DEFAULT.DEEPLINK routing/INCY_DEFAULT.DEEPLINK site/routing/
+          test -s site/routing/geosite.dat
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./site
