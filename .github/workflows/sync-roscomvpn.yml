@@ -2,6 +2,9 @@ name: Sync RoscomVPN routing profile
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - main
   push:
     branches:
       - main
@@ -85,6 +88,11 @@ jobs:
       - name: Commit updated profile, geodata and install links
         id: commit
         run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Validation-only pull request run; publication is disabled."
+            exit 0
+          fi
           if git diff --quiet -- routing/ site/routing/; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "No routing or geodata changes to publish."
