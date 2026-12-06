@@ -41,21 +41,18 @@ def latest_geosite_release_url():
 
 def validate_official_template(template, source_name):
     expected_assets = {
-        "Geoipurl": (
-            "https://cdn.jsdelivr.net/gh/hydraponique/"
-            "roscomvpn-geoip/release/geoip.dat"
-        ),
-        "Geositeurl": (
-            "https://cdn.jsdelivr.net/gh/hydraponique/"
-            "roscomvpn-geosite/release/geosite.dat"
-        ),
+        "Geoipurl": "https://cdn.jsdelivr.net/gh/hydraponique/roscomvpn-geoip",
+        "Geositeurl": "https://cdn.jsdelivr.net/gh/hydraponique/roscomvpn-geosite",
     }
-    for key, expected in expected_assets.items():
-        if template.get(key) != expected:
-            raise ValueError(
-                f"{source_name}.{key} is not the expected official rolling URL: "
-                f"{template.get(key)!r}"
-            )
+    for key, base in expected_assets.items():
+        value = template.get(key, "")
+        # Official templates may pin a 12-digit data tag or use the rolling URL.
+        if not (value == f"{base}/release/{key.lower().replace('url', '')}.dat" or
+                value.startswith(base + "@") and
+                value.endswith("/release/" + ("geoip.dat" if key == "Geoipurl" else "geosite.dat")) and
+                value[len(base) + 1:].split("/", 1)[0].isdigit() and
+                len(value[len(base) + 1:].split("/", 1)[0]) == 12):
+            raise ValueError(f"{source_name}.{key} is not a valid official asset URL: {value!r}")
 
     try:
         updated = int(template["LastUpdated"])
@@ -67,7 +64,6 @@ def validate_official_template(template, source_name):
     for key in ("DirectSites", "DirectIp", "ProxySites", "ProxyIp", "BlockSites", "BlockIp"):
         if not isinstance(template.get(key), list):
             raise ValueError(f"{source_name}.{key} must be a list")
-
 
 happ = load_json(SOURCES["happ"])
 incy = load_json(SOURCES["incy"])
