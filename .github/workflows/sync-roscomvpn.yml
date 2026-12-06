@@ -25,6 +25,41 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Checkout official GeoSite source data
+        uses: actions/checkout@v4
+        with:
+          repository: hydraponique/roscomvpn-geosite
+          ref: master
+          path: geosite-source
+          fetch-depth: 1
+
+      - name: Checkout GeoSite builder
+        uses: actions/checkout@v4
+        with:
+          repository: v2fly/domain-list-community
+          path: community
+          fetch-depth: 1
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: community/go.mod
+          cache: true
+          cache-dependency-path: community/go.sum
+
+      - name: Build Xray geosite.dat from public source data
+        run: |
+          set -euo pipefail
+          rm -rf community/data /tmp/geosite-out
+          mkdir -p community/data /tmp/geosite-out
+          cp -a geosite-source/data/. community/data/
+          pushd community >/dev/null
+          go run ./ -outputdir=/tmp/geosite-out
+          popd >/dev/null
+          test -s /tmp/geosite-out/dlc.dat
+          mkdir -p routing
+          cp /tmp/geosite-out/dlc.dat routing/geosite.dat
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -35,17 +70,38 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: python .github/scripts/sync_roscomvpn.py
 
-      - name: Commit updated profile and install links
+      - name: Validate every referenced GeoSite category exists in generated DAT
+        run: |
+          python - <<'PY'
+          import json, re, subprocess
+          from pathlib import Path
+          profile = json.loads(Path("routing/ROSCOMVPN_UNIVERSAL_DEFAULT.json").read_text())
+          binary = Path("routing/geosite.dat")
+          if not binary.is_file() or binary.stat().st_size == 0:
+              raise SystemExit("routing/geosite.dat is missing or empty")
+          strings = set(subprocess.check_output(["strings", str(binary)], text=True).splitlines())
+          refs = set()
+          for key in ("DirectSites", "ProxySites", "BlockSites"):
+              for item in profile.get(key, []):
+                  if isinstance(item, str) and item.startswith("geosite:"):
+                      refs.add(item.split(":", 1)[1].upper())
+          missing = sorted(ref for ref in refs if ref not in strings)
+          if missing:
+              raise SystemExit("geosite.dat is missing required categories: " + ", ".join(missing))
+          print("Validated GeoSite categories: " + ", ".join(sorted(refs)))
+          PY
+
+      - name: Commit updated profile, geodata and install links
         id: commit
         run: |
           if git diff --quiet -- routing/ site/routing/; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "No routing changes to publish."
+            echo "No routing or geodata changes to publish."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add routing/ site/routing/
-          git commit -m "chore: sync official routing profile and install links"
+          git commit -m "chore: sync routing profile and validated Xray geodata"
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"
