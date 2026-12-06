@@ -24,6 +24,21 @@ def load_json(url):
     return value
 
 
+def latest_geosite_release_url():
+    """Pin geosite.dat to an actually published GitHub Release, never a bare tag."""
+    release = load_json(
+        "https://api.github.com/repos/hydraponique/roscomvpn-geosite/releases/latest"
+    )
+    tag = release.get("tag_name")
+    assets = {asset.get("name") for asset in release.get("assets", [])}
+    required = {"geosite.dat", "geosite.dat.sha256"}
+    if not tag or not required.issubset(assets):
+        raise ValueError("Latest geosite release is incomplete: missing binary or checksum")
+    return (
+        "https://github.com/hydraponique/roscomvpn-geosite/releases/download/"
+        f"{tag}/geosite.dat"
+    )
+
 def validate_official_template(template, source_name):
     expected_assets = {
         "Geoipurl": (
@@ -56,6 +71,7 @@ def validate_official_template(template, source_name):
 
 happ = load_json(SOURCES["happ"])
 incy = load_json(SOURCES["incy"])
+validate_official_template(happ, "HAPP")
 validate_official_template(incy, "INCY")
 
 # One shared profile is safe only while both official clients use identical rules.
@@ -69,6 +85,9 @@ if happ_rules != incy_rules:
 profile = dict(incy)
 profile["Name"] = "RoscomVPN"
 profile["LastUpdated"] = str(max(int(happ["LastUpdated"]), int(incy["LastUpdated"])))
+
+# Use a completed GitHub Release instead of a rolling CDN URL or an unpublished tag.
+profile["Geositeurl"] = latest_geosite_release_url()
 
 # Official clients import routing through app-specific onadd deep links.
 compact_json = json.dumps(profile, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
