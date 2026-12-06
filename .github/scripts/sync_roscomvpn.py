@@ -138,29 +138,10 @@ def generate_outputs(profile):
 <a class="card" href="{incy_link}"><strong>Установить в INCY</strong><span>Добавить профиль</span></a>
 <p>Правила обновляются автоматически из официального источника с локальными дополнениями NeoTUN.</p></main></body></html>"""
     outputs = {
-        "routing/ROSCOMVPN_UNIVERSAL_DEFAULT.json": json.dumps(profile, ensure_ascii=False, indent=2) + "
-",
-        "site/routing/ROSCOMVPN_UNIVERSAL_DEFAULT.json": json.dumps(profile, ensure_ascii=False, indent=2) + "
-",
-        "routing/HAPP_DEFAULT.DEEPLINK": happ_link + "
-",
-        "routing/INCY_DEFAULT.DEEPLINK": incy_link + "
-",
-        "site/routing/HAPP_DEFAULT.DEEPLINK": happ_link + "
-",
-        "site/routing/INCY_DEFAULT.DEEPLINK": incy_link + "
-",
-        "site/routing/index.html": landing,
+        "routing/ROSCOMVPN_UNIVERSAL_DEFAULT.json": json.dumps(profile, ensure_ascii=False, indent=2) + "\n",
+        "routing/HAPP_DEFAULT.DEEPLINK": happ_link + "\n",
+        "routing/INCY_DEFAULT.DEEPLINK": incy_link + "\n",
     }
-    # Keep both geodata binaries inside the same Pages artifact as the profile.
-    # A failed Pages deployment leaves the previously deployed profile and data together.
-    for asset in ("geoip.dat", "geosite.dat"):
-        source = ROOT / "routing" / asset
-        if not source.is_file() or source.stat().st_size == 0:
-            raise ValueError(f"Required geodata file is missing or empty: {source}")
-        destination = ROOT / "site" / "routing" / asset
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_bytes(source.read_bytes())
 
     for relative, content in outputs.items():
         path = ROOT / relative
