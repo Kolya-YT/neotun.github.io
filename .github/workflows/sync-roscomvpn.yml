@@ -25,24 +25,26 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Download official Xray GeoSite database
+      - name: Download and verify official GeoIP and GeoSite databases
         run: |
           set -euo pipefail
           mkdir -p routing
-          curl --fail --location --retry 3 \
-            https://raw.githubusercontent.com/hydraponique/roscomvpn-geosite/release/geosite.dat \
-            --output routing/geosite.dat
-          curl --fail --location --retry 3 \
-            https://raw.githubusercontent.com/hydraponique/roscomvpn-geosite/release/geosite.dat.sha256 \
-            --output /tmp/geosite.dat.sha256
-          expected="$(awk '{print $1}' /tmp/geosite.dat.sha256)"
-          actual="$(sha256sum routing/geosite.dat | awk '{print $1}')"
-          test "$actual" = "$expected" || {
-            echo "GeoSite checksum mismatch: expected $expected, got $actual"
-            exit 1
-          }
-          test -s routing/geosite.dat
-          echo "Official GeoSite database downloaded and checksum verified: $actual"
+          for asset in geoip geosite; do
+            curl --fail --location --retry 3 \
+              "https://raw.githubusercontent.com/hydraponique/roscomvpn-${asset}/release/${asset}.dat" \
+              --output "routing/${asset}.dat"
+            curl --fail --location --retry 3 \
+              "https://raw.githubusercontent.com/hydraponique/roscomvpn-${asset}/release/${asset}.dat.sha256" \
+              --output "/tmp/${asset}.dat.sha256"
+            expected="$(awk '{print $1}' "/tmp/${asset}.dat.sha256")"
+            actual="$(sha256sum "routing/${asset}.dat" | awk '{print $1}')"
+            test "$actual" = "$expected" || {
+              echo "${asset}.dat checksum mismatch: expected $expected, got $actual"
+              exit 1
+            }
+            test -s "routing/${asset}.dat"
+            echo "Verified official ${asset}.dat: $actual"
+          done
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -53,6 +55,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python .github/scripts/sync_roscomvpn.py
+
+      - name: Run routing pipeline and client compatibility tests
+        run: python -m unittest discover -s .github/scripts -p 'test_*.py' -v
 
       - name: Validate every referenced GeoSite category exists in generated DAT
         run: |
