@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "description": "NeoTUN-local routing adjustments. Upstream RoscomVPN data is never edited in place.",
+  "rules": {
+    "DirectSites": { "add": [], "remove": [] },
+    "DirectIp": { "add": [], "remove": [] },
+    "ProxySites": { "add": [], "remove": [] },
+    "ProxyIp": { "add": [], "remove": [] },
+    "BlockSites": { "add": [], "remove": [] },
+    "BlockIp": { "add": [], "remove": [] }
+  }
+}
