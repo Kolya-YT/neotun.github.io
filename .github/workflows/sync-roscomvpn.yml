@@ -9,7 +9,7 @@ on:
       - ".github/workflows/sync-roscomvpn.yml"
       - ".github/scripts/sync_roscomvpn.py"
   schedule:
-    - cron: "17 */6 * * *"
+    - cron: "*/5 * * * *"
 
 permissions:
   contents: write
