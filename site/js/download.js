@@ -172,6 +172,43 @@ async function selectPlatform(cfg, key) {
   const repo = p.repository || a.repository;
   const releasesUrl = repo ? `https://github.com/${repo}/releases` : '#';
 
+  // Store-only platforms (iOS / App Store) should not query GitHub Releases.
+  if (p.store && !(p.assetPatterns || []).length) {
+    const isIos = key === 'ios';
+    const iosGuide = isIos ? `
+      <section class="dl-ios-guide" aria-labelledby="dl-ios-guide-title">
+        <h4 id="dl-ios-guide-title">Если приложение недоступно в российском App Store</h4>
+        <p>Доступность зависит от страны или региона Apple Account, который используется для покупок в App Store. Менять регион самого iPhone не нужно.</p>
+        <ol>
+          <li>Откройте <b>Настройки</b> → нажмите на своё имя.</li>
+          <li>Выберите <b>Медиаматериалы и покупки</b> → <b>Просмотреть</b> (или «Просмотреть учётную запись»).</li>
+          <li>Откройте <b>Страна/регион</b> → <b>Изменить страну или регион</b>.</li>
+          <li>Выберите страну, в магазине которой доступно приложение, ознакомьтесь с условиями и следуйте подсказкам Apple.</li>
+          <li>Если Apple запросит способ оплаты и платёжный адрес, укажите действительные данные, соответствующие выбранной стране.</li>
+          <li>После смены региона снова откройте ссылку App Store выше и установите приложение.</li>
+        </ol>
+        <p class="dl-ios-warning"><b>Важно:</b> перед сменой региона Apple может потребовать потратить остаток баланса, отменить подписки и дождаться их окончания, завершить ожидающие операции или выйти из Семейного доступа. Некоторые покупки и подписки могут быть недоступны в новом регионе.</p>
+        <p>Инструкция Apple: <a href="https://support.apple.com/118283" target="_blank" rel="noopener">как изменить страну или регион Apple Account →</a></p>
+      </section>` : '';
+    notify.innerHTML = `
+      <div class="dl-toast-card">
+        <div class="dl-toast-ico"></div>
+        <div class="dl-toast-body">
+          <h3>Установить ${esc(a.name)} из App Store</h3>
+          <p>Откроется официальная страница приложения. Проверьте название разработчика и совместимость с вашим устройством.</p>
+          <div class="dl-toast-actions">
+            <a class="btn btn-primary" href="${esc(p.store)}" target="_blank" rel="noopener">Открыть в App Store →</a>
+            <button class="btn btn-ghost" onclick="backToPlatforms()">Другие платформы</button>
+          </div>
+          ${iosGuide}
+        </div>
+      </div>`;
+    if (isIos) {
+      notify.querySelector('.dl-ios-guide')?.scrollIntoView({ block: 'nearest' });
+    }
+    return;
+  }
+
   notify.innerHTML = `<div class="dl-progress"><div class="dl-spinner"></div><div class="dl-progress-text">Ищем официальную сборку <b>${esc(a.name)}</b> для ${esc(meta.label)}…</div></div>`;
   notify.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
