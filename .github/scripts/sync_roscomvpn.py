@@ -73,7 +73,13 @@ if happ_rules != incy_rules:
 
 profile = dict(incy)
 profile["Name"] = "RoscomVPN"
-profile["LastUpdated"] = str(max(int(happ["LastUpdated"]), int(incy["LastUpdated"])))
+# Force existing Happ/INCY installations to fetch the replacement GeoSite file.
+# Keep this migration timestamp stable; later upstream timestamps supersede it.
+profile["LastUpdated"] = str(max(
+    int(happ["LastUpdated"]),
+    int(incy["LastUpdated"]),
+    1796557620,  # 2026-12-06: migration to the repository-hosted GeoSite database
+))
 
 # Serve the Xray geosite database built and validated by this repository.
 # This avoids depending on upstream release timing or inaccessible upstream permissions.
