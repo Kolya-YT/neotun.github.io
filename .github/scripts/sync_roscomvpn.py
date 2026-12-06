@@ -96,7 +96,8 @@ def build_profile(happ, incy, overrides):
     profile = dict(incy)
     profile["Name"] = "RoscomVPN"
     profile["LastUpdated"] = str(max(int(happ["LastUpdated"]), int(incy["LastUpdated"]), MIN_PROFILE_TIMESTAMP))
-    profile["Geoipurl"] = DEFAULT_GEOIP_URL\n    profile["Geositeurl"] = DEFAULT_GEOSITE_URL
+    profile["Geoipurl"] = DEFAULT_GEOIP_URL
+    profile["Geositeurl"] = DEFAULT_GEOSITE_URL
     apply_overrides(profile, overrides)
     validate_profile(profile)
     return profile
