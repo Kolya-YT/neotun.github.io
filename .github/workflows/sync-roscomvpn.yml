@@ -68,6 +68,18 @@ jobs:
       - name: Run routing pipeline and client compatibility tests
         run: python -m unittest discover -s .github/scripts -p 'test_*.py' -v
 
+      - name: Validate GitHub Pages routing artifact assembly
+        run: |
+          set -euo pipefail
+          test -s routing/geoip.dat
+          test -s routing/geosite.dat
+          mkdir -p site/routing
+          cp routing/geoip.dat routing/geosite.dat routing/ROSCOMVPN_UNIVERSAL_DEFAULT.json routing/HAPP_DEFAULT.DEEPLINK routing/INCY_DEFAULT.DEEPLINK routing/index.html site/routing/
+          for asset in geoip.dat geosite.dat ROSCOMVPN_UNIVERSAL_DEFAULT.json HAPP_DEFAULT.DEEPLINK INCY_DEFAULT.DEEPLINK index.html; do
+            test -s "site/routing/$asset"
+            cmp "routing/$asset" "site/routing/$asset"
+          done
+
       - name: Commit updated profile, geodata and install links
         id: commit
         run: |
