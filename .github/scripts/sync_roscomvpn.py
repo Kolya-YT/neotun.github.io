@@ -121,6 +121,85 @@ def validate_profile(profile):
         raise ValueError(f"Unsupported RouteOrder: {profile.get('RouteOrder')!r}")
 
 
+
+def _read_varint(data, offset):
+    value = 0
+    shift = 0
+    while True:
+        if offset >= len(data) or shift >= 70:
+            raise ValueError("Malformed GeoSite protobuf varint")
+        byte = data[offset]
+        offset += 1
+        value |= (byte & 0x7f) << shift
+        if byte < 0x80:
+            return value, offset
+        shift += 7
+
+
+def _protobuf_fields(data):
+    offset = 0
+    while offset < len(data):
+        tag, offset = _read_varint(data, offset)
+        number, wire = tag >> 3, tag & 7
+        if number == 0:
+            raise ValueError("Malformed GeoSite protobuf field")
+        if wire == 0:
+            value, offset = _read_varint(data, offset)
+        elif wire == 1:
+            if offset + 8 > len(data):
+                raise ValueError("Truncated GeoSite protobuf fixed64")
+            value, offset = data[offset:offset + 8], offset + 8
+        elif wire == 2:
+            size, offset = _read_varint(data, offset)
+            if size > len(data) - offset:
+                raise ValueError("Truncated GeoSite protobuf field")
+            value, offset = data[offset:offset + size], offset + size
+        elif wire == 5:
+            if offset + 4 > len(data):
+                raise ValueError("Truncated GeoSite protobuf fixed32")
+            value, offset = data[offset:offset + 4], offset + 4
+        else:
+            raise ValueError(f"Unsupported GeoSite protobuf wire type: {wire}")
+        yield number, wire, value
+
+
+def read_geosite_tags(path):
+    """Extract GeoSiteList.entry[].code, not arbitrary printable strings."""
+    data = Path(path).read_bytes()
+    if not data:
+        raise ValueError(f"GeoSite database is empty: {path}")
+    tags = set()
+    for number, wire, entry in _protobuf_fields(data):
+        if number != 1 or wire != 2:
+            continue
+        codes = [v for n, w, v in _protobuf_fields(entry) if n == 1 and w == 2]
+        if len(codes) != 1:
+            raise ValueError("Malformed GeoSite entry: expected one category code")
+        try:
+            code = codes[0].decode("ascii").strip().lower()
+        except UnicodeDecodeError as exc:
+            raise ValueError("GeoSite category code is not ASCII") from exc
+        if not code or code in tags:
+            raise ValueError(f"Invalid or duplicate GeoSite category: {code!r}")
+        tags.add(code)
+    if not tags:
+        raise ValueError("GeoSite database contains no category entries")
+    return tags
+
+
+def validate_geosite_file(profile, path):
+    available = read_geosite_tags(path)
+    required = {
+        item.split(":", 1)[1].lower()
+        for key in GEOSET_KEYS for item in profile.get(key, [])
+        if isinstance(item, str) and item.startswith("geosite:")
+    }
+    missing = sorted(required - available)
+    if missing:
+        raise ValueError("geosite.dat lacks required category tags: " + ", ".join(missing))
+    print("Validated GeoSite protobuf tags: " + ", ".join(sorted(required)))
+
+
 def encode_deeplink(scheme, profile):
     compact = json.dumps(profile, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     return f"{scheme}://routing/onadd/{base64.b64encode(compact).decode('ascii')}"
@@ -141,6 +220,7 @@ def generate_outputs(profile):
         "routing/ROSCOMVPN_UNIVERSAL_DEFAULT.json": json.dumps(profile, ensure_ascii=False, indent=2) + "\n",
         "routing/HAPP_DEFAULT.DEEPLINK": happ_link + "\n",
         "routing/INCY_DEFAULT.DEEPLINK": incy_link + "\n",
+        "routing/index.html": landing + "\n",
     }
 
     for relative, content in outputs.items():
@@ -159,6 +239,7 @@ def main():
     overrides_path = ROOT / "routing/overrides.json"
     overrides = json.loads(overrides_path.read_text(encoding="utf-8"))
     profile = build_profile(happ, incy, overrides)
+    validate_geosite_file(profile, ROOT / "routing/geosite.dat")
     generate_outputs(profile)
 
 

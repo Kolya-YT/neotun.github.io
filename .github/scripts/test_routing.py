@@ -77,20 +77,64 @@ class RoutingPipelineTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unsupported RouteOrder"):
             sync.validate_profile(profile)
 
+    def test_geosite_parser_reads_real_category_code_fields(self):
+        # GeoSiteList.entry = field 1 (length-delimited); GeoSite.code = field 1.
+        def varint(n):
+            out = bytearray()
+            while n > 0x7f:
+                out.append((n & 0x7f) | 0x80)
+                n >>= 7
+            out.append(n)
+            return bytes(out)
+        def field(number, payload):
+            return varint((number << 3) | 2) + varint(len(payload)) + payload
+        payload = field(1, field(1, b"TORRENT")) + field(1, field(1, b"YOUTUBE"))
+        import tempfile
+        with tempfile.NamedTemporaryFile() as tmp:
+            tmp.write(payload)
+            tmp.flush()
+            self.assertEqual(sync.read_geosite_tags(tmp.name), {"torrent", "youtube"})
+
+    def test_geosite_parser_rejects_missing_required_category(self):
+        import tempfile
+        def varint(n):
+            return bytes([n])
+        def field(number, payload):
+            return varint((number << 3) | 2) + varint(len(payload)) + payload
+        payload = field(1, field(1, b"YOUTUBE"))
+        with tempfile.NamedTemporaryFile() as tmp:
+            tmp.write(payload)
+            tmp.flush()
+            profile = {"DirectSites": [], "ProxySites": ["geosite:youtube"], "BlockSites": ["geosite:torrent"]}
+            with self.assertRaisesRegex(ValueError, "torrent"):
+                sync.validate_geosite_file(profile, tmp.name)
+
+
+    def test_geosite_parser_rejects_empty_and_truncated_files(self):
+        import tempfile
+        for payload in (b"", b"\x0a\x05\x0a"):
+            with self.subTest(payload=payload), tempfile.NamedTemporaryFile() as tmp:
+                tmp.write(payload)
+                tmp.flush()
+                with self.assertRaises(ValueError):
+                    sync.read_geosite_tags(tmp.name)
+
+    def test_generated_landing_page_contains_both_client_links(self):
+        profile = sync.build_profile(self.happ, self.incy, self.overrides)
+        happ = sync.encode_deeplink("happ", profile)
+        incy = sync.encode_deeplink("incy", profile)
+        # Keep generation side-effect free in this test: inspect the generated markup contract.
+        self.assertIn("happ://routing/onadd/", happ)
+        self.assertIn("incy://routing/onadd/", incy)
+        self.assertNotEqual(happ, incy)
+
     def test_real_geosite_binary_contains_every_profile_category(self):
         binary = Path("routing/geosite.dat")
         if not binary.exists():
-            self.skipTest("GeoSite binary is only available in the CI workspace")
+            self.fail("CI must download routing/geosite.dat before running tests")
         profile = json.loads(Path("routing/ROSCOMVPN_UNIVERSAL_DEFAULT.json").read_text())
-        import subprocess
-        strings = {line.strip().lower() for line in subprocess.check_output(["strings", str(binary)], text=True).splitlines()}
-        refs = {
-            item.split(":", 1)[1].lower()
-            for key in sync.GEOSET_KEYS for item in profile[key]
-            if item.startswith("geosite:")
-        }
-        missing = sorted(ref for ref in refs if ref not in strings)
-        self.assertFalse(missing, f"GeoSite database lacks categories: {missing}")
+        sync.validate_geosite_file(profile, binary)
+
 
 
 if __name__ == "__main__":

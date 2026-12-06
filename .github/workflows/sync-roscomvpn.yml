@@ -68,28 +68,17 @@ jobs:
       - name: Run routing pipeline and client compatibility tests
         run: python -m unittest discover -s .github/scripts -p 'test_*.py' -v
 
-      - name: Validate every referenced GeoSite category exists in generated DAT
+      - name: Validate GitHub Pages routing artifact assembly
         run: |
-          python - <<'PY'
-          import json, re, subprocess
-          from pathlib import Path
-          profile = json.loads(Path("routing/ROSCOMVPN_UNIVERSAL_DEFAULT.json").read_text())
-          binary = Path("routing/geosite.dat")
-          if not binary.is_file() or binary.stat().st_size == 0:
-              raise SystemExit("routing/geosite.dat is missing or empty")
-          # Xray GeoSite stores custom category identifiers in lowercase;
-          # normalize the extracted protobuf strings before comparing names.
-          strings = {value.strip().lower() for value in subprocess.check_output(["strings", str(binary)], text=True).splitlines()}
-          refs = set()
-          for key in ("DirectSites", "ProxySites", "BlockSites"):
-              for item in profile.get(key, []):
-                  if isinstance(item, str) and item.startswith("geosite:"):
-                      refs.add(item.split(":", 1)[1].upper())
-          missing = sorted(ref for ref in refs if ref.lower() not in strings)
-          if missing:
-              raise SystemExit("geosite.dat is missing required categories: " + ", ".join(missing))
-          print("Validated GeoSite categories: " + ", ".join(sorted(refs)))
-          PY
+          set -euo pipefail
+          test -s routing/geoip.dat
+          test -s routing/geosite.dat
+          mkdir -p site/routing
+          cp routing/geoip.dat routing/geosite.dat routing/ROSCOMVPN_UNIVERSAL_DEFAULT.json routing/HAPP_DEFAULT.DEEPLINK routing/INCY_DEFAULT.DEEPLINK routing/index.html site/routing/
+          for asset in geoip.dat geosite.dat ROSCOMVPN_UNIVERSAL_DEFAULT.json HAPP_DEFAULT.DEEPLINK INCY_DEFAULT.DEEPLINK index.html; do
+            test -s "site/routing/$asset"
+            cmp "routing/$asset" "site/routing/$asset"
+          done
 
       - name: Commit updated profile, geodata and install links
         id: commit
@@ -99,14 +88,14 @@ jobs:
             echo "Validation-only pull request run; publication is disabled."
             exit 0
           fi
-          if git diff --quiet -- routing/ site/routing/; then
+          if git diff --quiet -- routing/; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "No routing or geodata changes to publish."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add routing/ site/routing/
+          git add routing/
           git commit -m "chore: sync routing profile and validated Xray geodata"
           git pull --rebase origin main
           git push
