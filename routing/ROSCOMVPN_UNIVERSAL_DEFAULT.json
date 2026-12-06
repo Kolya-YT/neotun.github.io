@@ -11,7 +11,7 @@
   "DomesticDNSDomain": "https://77.88.8.8/dns-query",
   "DomesticDNSIP": "77.88.8.8",
   "Geoipurl": "https://cdn.jsdelivr.net/gh/hydraponique/roscomvpn-geoip/release/geoip.dat",
-  "Geositeurl": "https://github.com/hydraponique/roscomvpn-geosite/releases/download/202612050716/geosite.dat",
+  "Geositeurl": "https://raw.githubusercontent.com/Kolya-YT/neotun.github.io/main/routing/geosite.dat",
   "LastUpdated": "1796471470",
   "DnsHosts": {
     "lkfl2.nalog.ru": "213.24.64.175",
