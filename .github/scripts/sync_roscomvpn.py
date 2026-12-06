@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 METADATA_KEYS = {"Name", "Geoipurl", "Geositeurl", "LastUpdated"}
 RULE_LIST_KEYS = ("DirectSites", "DirectIp", "ProxySites", "ProxyIp", "BlockSites", "BlockIp")
 GEOSET_KEYS = ("DirectSites", "ProxySites", "BlockSites")
+DEFAULT_GEOIP_URL = "https://raw.githubusercontent.com/Kolya-YT/neotun.github.io/main/routing/geoip.dat"
 DEFAULT_GEOSITE_URL = "https://raw.githubusercontent.com/Kolya-YT/neotun.github.io/main/routing/geosite.dat"
 MIN_PROFILE_TIMESTAMP = 1796557620
 
@@ -95,7 +96,7 @@ def build_profile(happ, incy, overrides):
     profile = dict(incy)
     profile["Name"] = "RoscomVPN"
     profile["LastUpdated"] = str(max(int(happ["LastUpdated"]), int(incy["LastUpdated"]), MIN_PROFILE_TIMESTAMP))
-    profile["Geositeurl"] = DEFAULT_GEOSITE_URL
+    profile["Geoipurl"] = DEFAULT_GEOIP_URL\n    profile["Geositeurl"] = DEFAULT_GEOSITE_URL
     apply_overrides(profile, overrides)
     validate_profile(profile)
     return profile
