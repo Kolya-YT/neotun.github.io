@@ -25,40 +25,24 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Checkout official GeoSite source data
-        uses: actions/checkout@v4
-        with:
-          repository: hydraponique/roscomvpn-geosite
-          ref: master
-          path: geosite-source
-          fetch-depth: 1
-
-      - name: Checkout GeoSite builder
-        uses: actions/checkout@v4
-        with:
-          repository: v2fly/domain-list-community
-          path: community
-          fetch-depth: 1
-
-      - name: Set up Go
-        uses: actions/setup-go@v5
-        with:
-          go-version-file: community/go.mod
-          cache: true
-          cache-dependency-path: community/go.sum
-
-      - name: Build Xray geosite.dat from public source data
+      - name: Download official Xray GeoSite database
         run: |
           set -euo pipefail
-          rm -rf community/data /tmp/geosite-out
-          mkdir -p community/data /tmp/geosite-out
-          cp -a geosite-source/data/. community/data/
-          pushd community >/dev/null
-          go run ./ -outputdir=/tmp/geosite-out
-          popd >/dev/null
-          test -s /tmp/geosite-out/dlc.dat
           mkdir -p routing
-          cp /tmp/geosite-out/dlc.dat routing/geosite.dat
+          curl --fail --location --retry 3 \
+            https://raw.githubusercontent.com/hydraponique/roscomvpn-geosite/release/geosite.dat \
+            --output routing/geosite.dat
+          curl --fail --location --retry 3 \
+            https://raw.githubusercontent.com/hydraponique/roscomvpn-geosite/release/geosite.dat.sha256 \
+            --output /tmp/geosite.dat.sha256
+          expected="$(awk '{print $1}' /tmp/geosite.dat.sha256)"
+          actual="$(sha256sum routing/geosite.dat | awk '{print $1}')"
+          test "$actual" = "$expected" || {
+            echo "GeoSite checksum mismatch: expected $expected, got $actual"
+            exit 1
+          }
+          test -s routing/geosite.dat
+          echo "Official GeoSite database downloaded and checksum verified: $actual"
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -103,5 +87,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add routing/ site/routing/
           git commit -m "chore: sync routing profile and validated Xray geodata"
+          git pull --rebase origin main
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"
