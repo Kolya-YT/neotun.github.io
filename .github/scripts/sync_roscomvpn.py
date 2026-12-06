@@ -2,6 +2,7 @@
 """Build the public universal profile and install links from official templates."""
 import base64
 import json
+import os
 import urllib.request
 from pathlib import Path
 
@@ -13,9 +14,16 @@ METADATA_KEYS = {"Name", "Geoipurl", "Geositeurl", "LastUpdated"}
 
 
 def load_json(url):
-    request = urllib.request.Request(
-        url, headers={"User-Agent": "NeoTUN-RoscomVPN-Sync/1.0"}
-    )
+    headers = {
+        "User-Agent": "NeoTUN-RoscomVPN-Sync/1.0",
+        "Accept": "application/vnd.github+json",
+    }
+    # GitHub API has a very small unauthenticated rate limit. Use the
+    # workflow-scoped token when available; raw.githubusercontent.com remains public.
+    token = os.environ.get("GITHUB_TOKEN")
+    if token and "api.github.com/" in url:
+        headers["Authorization"] = f"Bearer {token}"
+    request = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(request, timeout=30) as response:
         payload = response.read()
     value = json.loads(payload)
