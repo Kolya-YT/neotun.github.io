@@ -94,7 +94,7 @@ def build_profile(happ, incy, overrides):
     if happ_rules != incy_rules:
         raise ValueError("HAPP and INCY routing rules differ; refusing to publish an unverified universal profile")
     profile = dict(incy)
-    profile["Name"] = "RoscomVPN"
+    profile["Name"] = "NeoRouting"
     profile["LastUpdated"] = str(max(int(happ["LastUpdated"]), int(incy["LastUpdated"]), MIN_PROFILE_TIMESTAMP))
     public_base = os.environ.get("PUBLIC_ROUTING_BASE_URL", "").rstrip("/")
     if not public_base.startswith("https://"):

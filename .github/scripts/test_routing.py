@@ -45,6 +45,8 @@ class RoutingPipelineTests(unittest.TestCase):
 
     def test_build_applies_local_overrides_without_mutating_sources(self):
         profile = sync.build_profile(self.happ, self.incy, self.overrides)
+        self.assertEqual(profile["Name"], "NeoRouting")
+        profile = sync.build_profile(self.happ, self.incy, self.overrides)
         self.assertIn("geosite:example-direct", profile["DirectSites"])
         self.assertNotIn("geosite:whitelist", profile["DirectSites"])
         self.assertIn("geosite:category-ads", profile["BlockSites"])
