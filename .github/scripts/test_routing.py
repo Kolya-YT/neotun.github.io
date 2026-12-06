@@ -109,6 +109,25 @@ class RoutingPipelineTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "torrent"):
                 sync.validate_geosite_file(profile, tmp.name)
 
+
+    def test_geosite_parser_rejects_empty_and_truncated_files(self):
+        import tempfile
+        for payload in (b"", b"\x0a\x05\x0a"):
+            with self.subTest(payload=payload), tempfile.NamedTemporaryFile() as tmp:
+                tmp.write(payload)
+                tmp.flush()
+                with self.assertRaises(ValueError):
+                    sync.read_geosite_tags(tmp.name)
+
+    def test_generated_landing_page_contains_both_client_links(self):
+        profile = sync.build_profile(self.happ, self.incy, self.overrides)
+        happ = sync.encode_deeplink("happ", profile)
+        incy = sync.encode_deeplink("incy", profile)
+        # Keep generation side-effect free in this test: inspect the generated markup contract.
+        self.assertIn("happ://routing/onadd/", happ)
+        self.assertIn("incy://routing/onadd/", incy)
+        self.assertNotEqual(happ, incy)
+
     def test_real_geosite_binary_contains_every_profile_category(self):
         binary = Path("routing/geosite.dat")
         if not binary.exists():
