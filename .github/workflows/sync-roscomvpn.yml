@@ -63,13 +63,13 @@ jobs:
           binary = Path("routing/geosite.dat")
           if not binary.is_file() or binary.stat().st_size == 0:
               raise SystemExit("routing/geosite.dat is missing or empty")
-          strings = set(subprocess.check_output(["strings", str(binary)], text=True).splitlines())
+          # Xray GeoSite stores custom category identifiers in lowercase;\n          # normalize the extracted protobuf strings before comparing names.\n          strings = {value.strip().lower() for value in subprocess.check_output(["strings", str(binary)], text=True).splitlines()}
           refs = set()
           for key in ("DirectSites", "ProxySites", "BlockSites"):
               for item in profile.get(key, []):
                   if isinstance(item, str) and item.startswith("geosite:"):
                       refs.add(item.split(":", 1)[1].upper())
-          missing = sorted(ref for ref in refs if ref not in strings)
+          missing = sorted(ref for ref in refs if ref.lower() not in strings)
           if missing:
               raise SystemExit("geosite.dat is missing required categories: " + ", ".join(missing))
           print("Validated GeoSite categories: " + ", ".join(sorted(refs)))
