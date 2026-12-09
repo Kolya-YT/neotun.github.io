@@ -5,7 +5,7 @@
   "RemoteDns": "8.8.8.8",
   "DomesticDns": "77.88.8.8",
   "RemoteDNSType": "DoH",
-  "RemoteDNSDomain": "https://8.8.8.8/dns-query",
+  "RemoteDNSDomain": "https://dns.comss.one/dns-query",
   "RemoteDNSIP": "8.8.8.8",
   "DomesticDNSType": "DoH",
   "DomesticDNSDomain": "https://77.88.8.8/dns-query",
