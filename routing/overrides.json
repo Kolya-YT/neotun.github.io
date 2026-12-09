@@ -1,12 +1,40 @@
 {
   "schema_version": 1,
-  "description": "NeoTUN-local routing adjustments. Upstream RoscomVPN data is never edited in place.",
+  "description": "NeoTUN routing policy: Russian services and infrastructure are DIRECT; all other destinations use the proxy default. Preserve global RoscomVPN categories for Russian domains/IPs and mandatory whitelist.",
   "rules": {
-    "DirectSites": { "add": [], "remove": [] },
-    "DirectIp": { "add": [], "remove": [] },
-    "ProxySites": { "add": [], "remove": [] },
-    "ProxyIp": { "add": [], "remove": [] },
-    "BlockSites": { "add": [], "remove": [] },
-    "BlockIp": { "add": [], "remove": [] }
+    "DirectSites": {
+      "add": [],
+      "remove": [
+        "geosite:microsoft",
+        "geosite:apple",
+        "geosite:epicgames",
+        "geosite:riot",
+        "geosite:escapefromtarkov",
+        "geosite:steam",
+        "geosite:twitch",
+        "geosite:pinterest",
+        "geosite:faceit"
+      ]
+    },
+    "DirectIp": {
+      "add": [],
+      "remove": []
+    },
+    "ProxySites": {
+      "add": [],
+      "remove": []
+    },
+    "ProxyIp": {
+      "add": [],
+      "remove": []
+    },
+    "BlockSites": {
+      "add": [],
+      "remove": []
+    },
+    "BlockIp": {
+      "add": [],
+      "remove": []
+    }
   }
 }
