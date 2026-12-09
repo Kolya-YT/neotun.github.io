@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "description": "NeoTUN: Russian-origin websites, applications, APIs and Russian IP ranges are DIRECT regardless of TLD; all other traffic uses the proxy default. Keep the official RoscomVPN whitelist and geoip:direct. Do not DIRECT foreign services just because they use .ru.",
+  "description": "Russian-service allowlist has explicit domain rules. Keep geosite:category-ru too, because it contains Russian-origin .com and other non-.ru services (for example VK/Yandex groupings are not limited to country TLDs). Exclude known non-Russian entries through targeted block/proxy or remove only exact foreign entries, not the whole category. All unclassified destinations go through the global proxy default.",
   "rules": {
     "DirectSites": {
       "add": [
@@ -91,8 +91,7 @@
         "geosite:steam",
         "geosite:twitch",
         "geosite:pinterest",
-        "geosite:faceit",
-        "geosite:category-ru"
+        "geosite:faceit"
       ]
     },
     "DirectIp": {
