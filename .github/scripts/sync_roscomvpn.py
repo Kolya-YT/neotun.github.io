@@ -60,48 +60,23 @@ def validate_official_template(template, source_name):
             raise ValueError(f"{source_name}.{key} must be a list of non-empty strings")
 
 
-def apply_overrides(profile, overrides):
-    """Apply explicit local additions/removals without editing upstream source data."""
-    if not isinstance(overrides, dict) or overrides.get("schema_version") != 1:
-        raise ValueError("routing/overrides.json must use schema_version=1")
-    rules = overrides.get("rules", {})
-    if not isinstance(rules, dict):
-        raise ValueError("overrides.rules must be an object")
-    for key, changes in rules.items():
-        if key not in RULE_LIST_KEYS or not isinstance(changes, dict):
-            raise ValueError(f"Invalid override section: {key!r}")
-        add = changes.get("add", [])
-        remove = changes.get("remove", [])
-        if not isinstance(add, list) or not isinstance(remove, list):
-            raise ValueError(f"{key}.add and {key}.remove must be arrays")
-        if not all(isinstance(x, str) and x.strip() for x in add + remove):
-            raise ValueError(f"{key} overrides must contain non-empty strings")
-        current = list(profile[key])
-        remove_set = set(remove)
-        current = [item for item in current if item not in remove_set]
-        for item in add:
-            if item not in current:
-                current.append(item)
-        profile[key] = current
-    return profile
-
-
-def build_profile(happ, incy, overrides):
+def build_profile(happ, incy, profile_template):
     validate_official_template(happ, "HAPP")
     validate_official_template(incy, "INCY")
     happ_rules = {k: v for k, v in happ.items() if k not in METADATA_KEYS}
     incy_rules = {k: v for k, v in incy.items() if k not in METADATA_KEYS}
     if happ_rules != incy_rules:
         raise ValueError("HAPP and INCY routing rules differ; refusing to publish an unverified universal profile")
-    profile = dict(incy)
+    # Canonical NeoTUN policy is authoritative. Sync refreshes timestamps and
+    # GeoIP/GeoSite databases without replacing curated routing or DNS rules.
+    profile = json.loads(json.dumps(profile_template))
     profile["Name"] = "NeoRouting"
-    profile["LastUpdated"] = str(max(int(happ["LastUpdated"]), int(incy["LastUpdated"]), MIN_PROFILE_TIMESTAMP))
+    profile["LastUpdated"] = str(max(int(happ["LastUpdated"]), int(incy["LastUpdated"])))
     public_base = os.environ.get("PUBLIC_ROUTING_BASE_URL", "").rstrip("/")
     if not public_base.startswith("https://"):
         raise ValueError("PUBLIC_ROUTING_BASE_URL must be an HTTPS GitHub Pages base URL")
     profile["Geoipurl"] = f"{public_base}/routing/geoip.dat"
     profile["Geositeurl"] = f"{public_base}/routing/geosite.dat"
-    apply_overrides(profile, overrides)
     validate_profile(profile)
     return profile
 
@@ -226,7 +201,7 @@ def generate_outputs(profile):
 <body><main><h1>Установка маршрутизации NeoTUN</h1><p>Выбери приложение для импорта актуального профиля.</p>
 <a class="card" href="{happ_link}"><strong>Установить в Happ</strong><span>Добавить профиль</span></a>
 <a class="card" href="{incy_link}"><strong>Установить в INCY</strong><span>Добавить профиль</span></a>
-<p>Правила обновляются автоматически из официального источника с локальными дополнениями NeoTUN.</p></main></body></html>"""
+<p>Правила маршрутизации NeoTUN сохраняются неизменными; автоматически обновляются базы GeoIP/GeoSite и дата профиля.</p></main></body></html>"""
     outputs = {
         "routing/ROSCOMVPN_UNIVERSAL_DEFAULT.json": json.dumps(profile, ensure_ascii=False, indent=2) + "\n",
         "routing/HAPP_DEFAULT.DEEPLINK": happ_link + "\n",
@@ -247,9 +222,9 @@ def generate_outputs(profile):
 def main():
     happ = load_json(SOURCES["happ"])
     incy = load_json(SOURCES["incy"])
-    overrides_path = ROOT / "routing/overrides.json"
-    overrides = json.loads(overrides_path.read_text(encoding="utf-8"))
-    profile = build_profile(happ, incy, overrides)
+    template_path = ROOT / "routing/profile.template.json"
+    profile_template = json.loads(template_path.read_text(encoding="utf-8"))
+    profile = build_profile(happ, incy, profile_template)
     validate_geosite_file(profile, ROOT / "routing/geosite.dat")
     generate_outputs(profile)
 
