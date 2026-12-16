@@ -139,5 +139,20 @@ class RoutingPipelineTests(unittest.TestCase):
 
 
 
+    def test_neotun_direct_routing_baseline_is_preserved(self):
+        profile = sync.build_profile(self.happ, self.incy, self.overrides)
+        required = {
+            "geosite:private", "geosite:category-ru", "geosite:whitelist",
+            "domain:vk.com", "domain:yandex.ru", "domain:gosuslugi.ru",
+            "domain:sberbank.ru", "domain:wildberries.ru", "domain:ozon.ru",
+        }
+        self.assertTrue(required.issubset(set(profile["DirectSites"])))
+
+    def test_upstream_template_cannot_remove_local_routing_baseline(self):
+        self.overrides["rules"]["DirectSites"]["remove"] = ["geosite:category-ru", "geosite:whitelist"]
+        with self.assertRaisesRegex(ValueError, "NeoTUN DirectSites baseline"):
+            sync.build_profile(self.happ, self.incy, self.overrides)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
