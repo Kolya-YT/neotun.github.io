@@ -107,6 +107,17 @@ def build_profile(happ, incy, overrides):
 
 
 def validate_profile(profile):
+    # Protect the known-good NeoTUN routing baseline from upstream template drift.
+    required_direct = {
+        "geosite:private", "geosite:category-ru", "geosite:whitelist",
+        "domain:vk.com", "domain:yandex.ru", "domain:gosuslugi.ru",
+        "domain:sberbank.ru", "domain:wildberries.ru", "domain:ozon.ru",
+    }
+    missing_direct = required_direct.difference(profile.get("DirectSites", []))
+    if missing_direct:
+        raise ValueError("NeoTUN DirectSites baseline is missing: " + ", ".join(sorted(missing_direct)))
+    if profile.get("GlobalProxy") != "true":
+        raise ValueError("NeoTUN GlobalProxy must stay enabled")
     for key in RULE_LIST_KEYS:
         if not isinstance(profile.get(key), list):
             raise ValueError(f"Profile.{key} must be an array")
