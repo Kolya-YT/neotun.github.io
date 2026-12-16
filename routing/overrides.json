@@ -1,9 +1,12 @@
 {
   "schema_version": 1,
-  "description": "Russian-service allowlist has explicit domain rules. Keep geosite:category-ru too, because it contains Russian-origin .com and other non-.ru services (for example VK/Yandex groupings are not limited to country TLDs). Exclude known non-Russian entries through targeted block/proxy or remove only exact foreign entries, not the whole category. All unclassified destinations go through the global proxy default.",
+  "description": "NeoTUN direct-routing baseline is explicitly preserved across upstream RoscomVPN updates. Do not remove Russian direct-routing categories or local domain allowlist in automated sync.",
   "rules": {
     "DirectSites": {
       "add": [
+        "geosite:whitelist",
+        "geosite:category-ru",
+        "geosite:private",
         "domain:2gis.com",
         "domain:2gis.ru",
         "domain:alfabank.ru",
@@ -82,17 +85,7 @@
         "domain:yandexusercontent.com",
         "domain:yastatic.net"
       ],
-      "remove": [
-        "geosite:microsoft",
-        "geosite:apple",
-        "geosite:epicgames",
-        "geosite:riot",
-        "geosite:escapefromtarkov",
-        "geosite:steam",
-        "geosite:twitch",
-        "geosite:pinterest",
-        "geosite:faceit"
-      ]
+      "remove": []
     },
     "DirectIp": {
       "add": [],
