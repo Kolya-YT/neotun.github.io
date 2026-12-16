@@ -11,7 +11,7 @@ on:
     paths:
       - ".github/workflows/sync-roscomvpn.yml"
       - ".github/scripts/sync_roscomvpn.py"
-      - "routing/overrides.json"
+      - "routing/profile.template.json"
   schedule:
     - cron: "*/5 * * * *"
 

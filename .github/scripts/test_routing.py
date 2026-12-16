@@ -1,8 +1,8 @@
 import base64
-import copy
 import importlib.util
 import json
 import os
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -13,9 +13,10 @@ spec.loader.exec_module(sync)
 
 URL_GEOIP = "https://cdn.jsdelivr.net/gh/hydraponique/roscomvpn-geoip/release/geoip.dat"
 URL_GEOSITE = "https://cdn.jsdelivr.net/gh/hydraponique/roscomvpn-geosite/release/geosite.dat"
+TEMPLATE_PATH = Path(__file__).parents[2] / "routing/profile.template.json"
 
 
-def template():
+def upstream_template():
     return {
         "Name": "RoscomVPN", "GlobalProxy": "true", "UseChunkFiles": "true",
         "RemoteDns": "8.8.8.8", "DomesticDns": "77.88.8.8",
@@ -23,39 +24,57 @@ def template():
         "RemoteDNSIP": "8.8.8.8", "DomesticDNSType": "DoH",
         "DomesticDNSDomain": "https://77.88.8.8/dns-query", "DomesticDNSIP": "77.88.8.8",
         "Geoipurl": URL_GEOIP, "Geositeurl": URL_GEOSITE, "LastUpdated": "1796471470",
-        "RouteOrder": "block-proxy-direct", "FakeDNS": "false",
-        "DirectSites": ["geosite:private", "geosite:whitelist"],
-        "DirectIp": ["geoip:private"], "ProxySites": ["geosite:youtube"],
-        "ProxyIp": [], "BlockSites": ["geosite:torrent"], "BlockIp": [],
+        "DnsHosts": {"lkfl2.nalog.ru": "213.24.64.175", "lknpd.nalog.ru": "213.24.64.181"},
+        "RouteOrder": "block-proxy-direct",
+        "DirectSites": ["geosite:private", "geosite:category-ru", "geosite:whitelist"],
+        "DirectIp": ["geoip:private", "geoip:direct"],
+        "ProxySites": ["geosite:google-play", "geosite:github", "geosite:twitch-ads", "geosite:youtube", "geosite:telegram"],
+        "ProxyIp": [], "BlockSites": ["geosite:win-spy", "geosite:torrent", "geosite:category-ads"],
+        "BlockIp": [], "DomainStrategy": "IPIfNonMatch", "FakeDNS": "false",
     }
 
 
 class RoutingPipelineTests(unittest.TestCase):
     def setUp(self):
-        os.environ["PUBLIC_ROUTING_BASE_URL"] = "https://example.github.io"
-        self.happ = template()
-        self.incy = template()
-        self.overrides = {
-            "schema_version": 1,
-            "rules": {
-                "DirectSites": {"add": ["geosite:example-direct"], "remove": ["geosite:whitelist"]},
-                "BlockSites": {"add": ["geosite:category-ads"], "remove": []},
-            },
-        }
+        os.environ["PUBLIC_ROUTING_BASE_URL"] = "https://neotun.ru"
+        self.happ = upstream_template()
+        self.incy = upstream_template()
+        self.profile_template = json.loads(TEMPLATE_PATH.read_text(encoding="utf-8"))
 
-    def test_build_applies_local_overrides_without_mutating_sources(self):
-        profile = sync.build_profile(self.happ, self.incy, self.overrides)
-        self.assertEqual(profile["Name"], "NeoRouting")
-        profile = sync.build_profile(self.happ, self.incy, self.overrides)
-        self.assertIn("geosite:example-direct", profile["DirectSites"])
-        self.assertNotIn("geosite:whitelist", profile["DirectSites"])
-        self.assertIn("geosite:category-ads", profile["BlockSites"])
-        self.assertIn("geosite:whitelist", self.happ["DirectSites"])
-        self.assertEqual(profile["Geoipurl"], "https://example.github.io/routing/geoip.dat")
-        self.assertEqual(profile["Geositeurl"], "https://example.github.io/routing/geosite.dat")
+    def build(self):
+        return sync.build_profile(self.happ, self.incy, self.profile_template)
+
+    def test_profile_matches_canonical_neotun_policy_and_refreshes_timestamp(self):
+        profile = self.build()
+        expected = dict(self.profile_template)
+        expected["Name"] = "NeoRouting"
+        expected["LastUpdated"] = "1796471470"
+        expected["Geoipurl"] = "https://neotun.ru/routing/geoip.dat"
+        expected["Geositeurl"] = "https://neotun.ru/routing/geosite.dat"
+        self.assertEqual(profile, expected)
+
+    def test_upstream_updates_timestamp_but_never_overwrites_curated_routes(self):
+        before = self.build()
+        self.happ["LastUpdated"] = "1798000000"
+        self.incy["LastUpdated"] = "1798000001"
+        for source in (self.happ, self.incy):
+            source["DirectSites"] = ["geosite:private"]
+            source["ProxySites"] = ["geosite:some-new-upstream-category"]
+            source["BlockSites"] = []
+        after = self.build()
+        self.assertEqual(after["LastUpdated"], "1798000001")
+        for key in sync.RULE_LIST_KEYS:
+            self.assertEqual(after[key], before[key])
+        self.assertEqual(after["DnsHosts"], before["DnsHosts"])
+        self.assertEqual(after["RemoteDns"], before["RemoteDns"])
+
+    def test_happ_and_incy_must_have_matching_upstream_policy(self):
+        self.incy["BlockSites"].append("geosite:different")
+        with self.assertRaisesRegex(ValueError, "rules differ"):
+            self.build()
 
     def test_both_client_links_decode_to_identical_profile(self):
-        profile = sync.build_profile(self.happ, self.incy, self.overrides)
+        profile = self.build()
         for scheme in ("happ", "incy"):
             link = sync.encode_deeplink(scheme, profile)
             prefix = f"{scheme}://routing/onadd/"
@@ -63,24 +82,19 @@ class RoutingPipelineTests(unittest.TestCase):
             decoded = json.loads(base64.b64decode(link[len(prefix):]))
             self.assertEqual(decoded, profile)
 
-    def test_different_upstream_client_rules_fail_closed(self):
-        self.incy["BlockSites"].append("geosite:different")
-        with self.assertRaisesRegex(ValueError, "rules differ"):
-            sync.build_profile(self.happ, self.incy, self.overrides)
-
-    def test_invalid_override_key_fails_closed(self):
-        bad = {"schema_version": 1, "rules": {"Unknown": {"add": ["x"], "remove": []}}}
-        with self.assertRaisesRegex(ValueError, "Invalid override"):
-            sync.apply_overrides(copy.deepcopy(self.happ), bad)
-
     def test_invalid_route_order_fails_closed(self):
-        profile = sync.build_profile(self.happ, self.incy, self.overrides)
+        profile = self.build()
         profile["RouteOrder"] = "random"
         with self.assertRaisesRegex(ValueError, "Unsupported RouteOrder"):
             sync.validate_profile(profile)
 
-    def test_geosite_parser_reads_real_category_code_fields(self):
-        # GeoSiteList.entry = field 1 (length-delimited); GeoSite.code = field 1.
+    def test_missing_required_direct_route_fails_closed(self):
+        profile = self.build()
+        profile["DirectSites"].remove("geosite:category-ru")
+        with self.assertRaisesRegex(ValueError, "NeoTUN DirectSites baseline"):
+            sync.validate_profile(profile)
+
+    def test_geosite_parser_reads_category_code_fields(self):
         def varint(n):
             out = bytearray()
             while n > 0x7f:
@@ -91,19 +105,21 @@ class RoutingPipelineTests(unittest.TestCase):
         def field(number, payload):
             return varint((number << 3) | 2) + varint(len(payload)) + payload
         payload = field(1, field(1, b"TORRENT")) + field(1, field(1, b"YOUTUBE"))
-        import tempfile
         with tempfile.NamedTemporaryFile() as tmp:
             tmp.write(payload)
             tmp.flush()
             self.assertEqual(sync.read_geosite_tags(tmp.name), {"torrent", "youtube"})
 
-    def test_geosite_parser_rejects_missing_required_category(self):
-        import tempfile
-        def varint(n):
-            return bytes([n])
-        def field(number, payload):
-            return varint((number << 3) | 2) + varint(len(payload)) + payload
-        payload = field(1, field(1, b"YOUTUBE"))
+    def test_geosite_parser_rejects_empty_and_truncated_files(self):
+        for payload in (b"", bytes([0x0a, 0x05, 0x0a])):
+            with self.subTest(payload=payload), tempfile.NamedTemporaryFile() as tmp:
+                tmp.write(payload)
+                tmp.flush()
+                with self.assertRaises(ValueError):
+                    sync.read_geosite_tags(tmp.name)
+
+    def test_geosite_validation_rejects_missing_required_category(self):
+        payload = bytes([0x0a, 0x09, 0x0a, 0x07]) + b"YOUTUBE"
         with tempfile.NamedTemporaryFile() as tmp:
             tmp.write(payload)
             tmp.flush()
@@ -111,32 +127,11 @@ class RoutingPipelineTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "torrent"):
                 sync.validate_geosite_file(profile, tmp.name)
 
-
-    def test_geosite_parser_rejects_empty_and_truncated_files(self):
-        import tempfile
-        for payload in (b"", b"\x0a\x05\x0a"):
-            with self.subTest(payload=payload), tempfile.NamedTemporaryFile() as tmp:
-                tmp.write(payload)
-                tmp.flush()
-                with self.assertRaises(ValueError):
-                    sync.read_geosite_tags(tmp.name)
-
-    def test_generated_landing_page_contains_both_client_links(self):
-        profile = sync.build_profile(self.happ, self.incy, self.overrides)
-        happ = sync.encode_deeplink("happ", profile)
-        incy = sync.encode_deeplink("incy", profile)
-        # Keep generation side-effect free in this test: inspect the generated markup contract.
-        self.assertIn("happ://routing/onadd/", happ)
-        self.assertIn("incy://routing/onadd/", incy)
-        self.assertNotEqual(happ, incy)
-
     def test_real_geosite_binary_contains_every_profile_category(self):
         binary = Path("routing/geosite.dat")
         if not binary.exists():
             self.fail("CI must download routing/geosite.dat before running tests")
-        profile = json.loads(Path("routing/ROSCOMVPN_UNIVERSAL_DEFAULT.json").read_text())
-        sync.validate_geosite_file(profile, binary)
-
+        sync.validate_geosite_file(self.profile_template, binary)
 
 
 if __name__ == "__main__":
