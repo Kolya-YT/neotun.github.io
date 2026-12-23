@@ -68,6 +68,22 @@ class RoutingPipelineTests(unittest.TestCase):
         self.assertEqual(after["DnsHosts"], before["DnsHosts"])
         self.assertEqual(after["RemoteDns"], before["RemoteDns"])
 
+    def test_canonical_dns_and_default_proxy_policy_are_preserved(self):
+        profile = self.build()
+        self.assertEqual(profile["RemoteDns"], "1.1.1.1")
+        self.assertEqual(profile["RemoteDNSDomain"], "https://cloudflare-dns.com/dns-query")
+        self.assertEqual(profile["RemoteDNSIP"], "1.1.1.1")
+        self.assertEqual(profile["RemoteDNSType"], "DoH")
+        self.assertEqual(profile["DomesticDns"], "https://common.dot.dns.yandex.net/dns-query")
+        self.assertEqual(profile["DomesticDNSDomain"], "https://common.dot.dns.yandex.net/dns-query")
+        self.assertEqual(profile["DomesticDNSIP"], "77.88.8.8")
+        self.assertEqual(profile["DomesticDNSType"], "DoH")
+        self.assertEqual(profile["RouteOrder"], "block-direct-proxy")
+        self.assertEqual(profile["ProxySites"], [])
+        self.assertEqual(profile["ProxyIp"], [])
+        self.assertIn("geosite:category-ru", profile["DirectSites"])
+        self.assertIn("geoip:direct", profile["DirectIp"])
+
     def test_happ_and_incy_must_have_matching_upstream_policy(self):
         self.incy["BlockSites"].append("geosite:different")
         with self.assertRaisesRegex(ValueError, "rules differ"):
