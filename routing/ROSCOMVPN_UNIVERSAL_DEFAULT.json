@@ -102,8 +102,7 @@
   ],
   "DirectIp": [
     "geoip:private",
-    "geoip:direct",
-    "geoip:ru"
+    "geoip:direct"
   ],
   "ProxySites": [],
   "ProxyIp": [],
