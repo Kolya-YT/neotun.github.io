@@ -2,13 +2,13 @@
   "Name": "NeoRouting",
   "GlobalProxy": "true",
   "UseChunkFiles": "true",
-  "RemoteDns": "8.8.8.8",
-  "DomesticDns": "77.88.8.8",
+  "RemoteDns": "1.1.1.1",
+  "DomesticDns": "https://common.dot.dns.yandex.net/dns-query",
   "RemoteDNSType": "DoH",
-  "RemoteDNSDomain": "https://8.8.8.8/dns-query",
-  "RemoteDNSIP": "8.8.8.8",
+  "RemoteDNSDomain": "https://cloudflare-dns.com/dns-query",
+  "RemoteDNSIP": "1.1.1.1",
   "DomesticDNSType": "DoH",
-  "DomesticDNSDomain": "https://77.88.8.8/dns-query",
+  "DomesticDNSDomain": "https://common.dot.dns.yandex.net/dns-query",
   "DomesticDNSIP": "77.88.8.8",
   "Geoipurl": "https://neotun.ru/routing/geoip.dat",
   "Geositeurl": "https://neotun.ru/routing/geosite.dat",
@@ -17,7 +17,7 @@
     "lkfl2.nalog.ru": "213.24.64.175",
     "lknpd.nalog.ru": "213.24.64.181"
   },
-  "RouteOrder": "block-proxy-direct",
+  "RouteOrder": "block-direct-proxy",
   "DirectSites": [
     "geosite:private",
     "geosite:category-ru",
@@ -104,13 +104,7 @@
     "geoip:private",
     "geoip:direct"
   ],
-  "ProxySites": [
-    "geosite:google-play",
-    "geosite:github",
-    "geosite:twitch-ads",
-    "geosite:youtube",
-    "geosite:telegram"
-  ],
+  "ProxySites": [],
   "ProxyIp": [],
   "BlockSites": [
     "geosite:win-spy",
