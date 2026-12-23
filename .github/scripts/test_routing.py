@@ -98,6 +98,11 @@ class RoutingPipelineTests(unittest.TestCase):
             decoded = json.loads(base64.b64decode(link[len(prefix):]))
             self.assertEqual(decoded, profile)
 
+    def test_block_direct_proxy_route_order_is_valid(self):
+        profile = self.build()
+        self.assertEqual(profile["RouteOrder"], "block-direct-proxy")
+        sync.validate_profile(profile)
+
     def test_invalid_route_order_fails_closed(self):
         profile = self.build()
         profile["RouteOrder"] = "random"
