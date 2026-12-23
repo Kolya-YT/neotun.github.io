@@ -105,11 +105,7 @@
     "geoip:direct"
   ],
   "ProxySites": [
-    "geosite:google-play",
-    "geosite:github",
-    "geosite:twitch-ads",
-    "geosite:youtube",
-    "geosite:telegram"
+    "geosite:geolocation-!ru"
   ],
   "ProxyIp": [],
   "BlockSites": [
