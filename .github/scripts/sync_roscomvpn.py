@@ -103,7 +103,7 @@ def validate_profile(profile):
     for key in ("GlobalProxy", "UseChunkFiles", "FakeDNS"):
         if key in profile and profile[key] not in ("true", "false"):
             raise ValueError(f"{key} must be the string 'true' or 'false'")
-    if profile.get("RouteOrder") not in ("block-proxy-direct", "proxy-direct-block", "direct-proxy-block"):
+    if profile.get("RouteOrder") not in ("block-proxy-direct", "proxy-direct-block", "direct-proxy-block", "block-direct-proxy"):
         raise ValueError(f"Unsupported RouteOrder: {profile.get('RouteOrder')!r}")
 
 
