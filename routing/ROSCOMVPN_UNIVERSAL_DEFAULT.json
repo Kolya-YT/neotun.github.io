@@ -2,14 +2,14 @@
   "Name": "NeoRouting",
   "GlobalProxy": "true",
   "UseChunkFiles": "true",
-  "RemoteDns": "8.8.8.8",
-  "DomesticDns": "77.88.8.8",
+  "RemoteDns": "1.1.1.1",
+  "DomesticDns": "1.1.1.1",
   "RemoteDNSType": "DoH",
-  "RemoteDNSDomain": "https://8.8.8.8/dns-query",
-  "RemoteDNSIP": "8.8.8.8",
+  "RemoteDNSDomain": "https://cloudflare-dns.com/dns-query",
+  "RemoteDNSIP": "1.1.1.1",
   "DomesticDNSType": "DoH",
-  "DomesticDNSDomain": "https://77.88.8.8/dns-query",
-  "DomesticDNSIP": "77.88.8.8",
+  "DomesticDNSDomain": "https://cloudflare-dns.com/dns-query",
+  "DomesticDNSIP": "1.1.1.1",
   "Geoipurl": "https://neotun.ru/routing/geoip.dat",
   "Geositeurl": "https://neotun.ru/routing/geosite.dat",
   "LastUpdated": "1798019632",
@@ -17,7 +17,7 @@
     "lkfl2.nalog.ru": "213.24.64.175",
     "lknpd.nalog.ru": "213.24.64.181"
   },
-  "RouteOrder": "block-proxy-direct",
+  "RouteOrder": "block-direct-proxy",
   "DirectSites": [
     "geosite:private",
     "geosite:category-ru",
@@ -102,11 +102,10 @@
   ],
   "DirectIp": [
     "geoip:private",
-    "geoip:direct"
+    "geoip:direct",
+    "geoip:ru"
   ],
-  "ProxySites": [
-    "geosite:geolocation-!ru"
-  ],
+  "ProxySites": [],
   "ProxyIp": [],
   "BlockSites": [
     "geosite:win-spy",
